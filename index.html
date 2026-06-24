@@ -426,7 +426,10 @@ body{
     <div class="gallery" id="proofGallery"></div>
     <div class="section-h">points ledger</div>
     <div class="wrap" id="ledgerList"></div>
-    <div class="wrap"><button class="btn ghost block" onclick="resetAll()">reset everything</button></div>
+    <div class="wrap" style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn block lg" onclick="sendFeedback()">💌 send feedback</button>
+      <button class="btn ghost block" onclick="resetAll()">reset everything</button>
+    </div>
   </section>
 
   <!-- ============ NAV ============ -->
@@ -1213,6 +1216,12 @@ function confetti(){
   }
 }
 function resetAll(){ if(!confirm("Reset ALL data and reload the seed quests? This can't be undone."))return; localStorage.removeItem(KEY); DB=load(); toast("reset ✦"); go("home"); }
+function sendFeedback(){
+  const done=DB.quests.filter(q=>q.status==="completed").length;
+  const subject="Side Quest feedback ✦";
+  const body=`Hi Amy!\n\nHere's my feedback on Side Quest:\n\n[ what i liked ]\n\n\n[ what was confusing / buggy ]\n\n\n[ ideas / quests i'd want ]\n\n\n—\n(sent from the app · ${done} quests done · ${balance()} pts)`;
+  window.location.href=`mailto:ameszhong@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
 
 /* ---- boot ---- */
 go("home");
