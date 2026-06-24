@@ -238,7 +238,8 @@ body{
 
 /* ---------- empty ---------- */
 .empty{text-align:center;padding:36px 24px;color:var(--muted);}
-.empty .e-emoji{font-size:54px;display:block;margin-bottom:10px;}
+.empty .e-blob{width:80px;height:80px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+  border-radius:60% 40% 55% 45%/52% 50% 50% 48%;transform:rotate(-5deg);animation:wobble 6s ease-in-out infinite;}
 .empty .e-title{font-family:var(--font-serif);color:var(--ink);font-size:24px;margin-bottom:4px;}
 
 /* ---------- sheet / modal ---------- */
@@ -790,7 +791,7 @@ function renderHome(){
   const nu = DB.quests.filter(q=>q.status==="next_up");
   document.getElementById("nextUpList").innerHTML = nu.length
     ? nu.map(q=>questCardHTML(q)).join("")
-    : emptyHTML("🌈","nothing queued yet","pull a quest from your idea bank","go to bank","go('bank')");
+    : emptyHTML("sparkle","nothing queued yet","pull a quest from your idea bank","go to bank","go('bank')","#36b8a8");
 }
 function toggleHF(k,v){ homeFilter[k]=homeFilter[k]===v?null:v; renderHome(); }
 
@@ -836,7 +837,7 @@ function renderBank(){
 
   document.getElementById("bankList").innerHTML = list.length
     ? list.map(x=>questCardHTML(x,{showState:x.status!=="idea"})).join("")
-    : emptyHTML("🔍","no matches","try another tag or search","clear","setBankFilter(null)");
+    : emptyHTML("spiral","no matches","try another tag or search","clear","setBankFilter(null)","#8a7bd8");
 }
 function setBankFilter(t){ bankTagFilter=t; const s=document.getElementById("searchInput"); if(t===null)s.value=""; renderBank(); }
 function openSortPicker(){
@@ -869,10 +870,11 @@ function renderBoard(){
     return `<button class="chip ${boardTab===s?'on':''}" onclick="setBoardTab('${s}')">${l} ${n}</button>`;
   }).join("");
   const list = DB.quests.filter(q=>q.status===boardTab).sort((a,b)=>(b.completed_at||b.started_at||b.updated_at)-(a.completed_at||a.started_at||a.updated_at));
-  const empties={next_up:["🔜","nothing queued","commit some quests from the bank"],in_progress:["⚡","nothing in progress","start a quest from next up"],completed:["✅","no quests done yet","go do something fun!"]};
+  const empties={next_up:["arrow","nothing queued","commit some quests from the bank","#ff7a3d"],in_progress:["star","nothing in progress","start a quest from next up","#ffd23f"],completed:["heart","no quests done yet","go do something fun!","#5cb874"]};
+  const e=empties[boardTab];
   document.getElementById("boardList").innerHTML = list.length
     ? list.map(q=>questCardHTML(q)).join("")
-    : emptyHTML(empties[boardTab][0],empties[boardTab][1],empties[boardTab][2],"open bank","go('bank')");
+    : emptyHTML(e[0],e[1],e[2],"open bank","go('bank')",e[3]);
 }
 function setBoardTab(t){ boardTab=t; renderBoard(); }
 
@@ -902,7 +904,7 @@ function renderRewards(){
         ${can?`<button class="btn green" style="padding:10px 14px" onclick="redeem('${r.id}')">redeem</button>`:`<button class="btn ghost" style="padding:10px 14px" onclick="editReward('${r.id}')">edit</button>`}
       </div>
     </div>`;
-  }).join("") : emptyHTML("🎁","no rewards yet","define something worth working toward","add reward","openReward()");
+  }).join("") : emptyHTML("flower","no rewards yet","define something worth working toward","add reward","openReward()","#f5a3c7");
 
   const done=DB.rewards.filter(r=>r.status==="redeemed").sort((a,b)=>b.redeemed_at-a.redeemed_at);
   document.getElementById("redeemHistory").innerHTML = done.length ? done.map(r=>
@@ -957,9 +959,8 @@ function streak(){
   return s;
 }
 
-function emptyHTML(emoji,title,sub,btn,action){
-  return `<div class="empty"><span class="e-emoji">${emoji}</span><div class="e-title">${title}</div>
-    ${doodle("squiggle",46,"#d8b94a",`margin:4px auto;display:block`)}
+function emptyHTML(iconKey,title,sub,btn,action,color="#8a7bd8"){
+  return `<div class="empty"><span class="e-blob" style="background:${color}22">${doodle(iconKey,42,color)}</span><div class="e-title">${title}</div>
     <div>${sub}</div>
     <div style="margin-top:14px"><button class="btn" onclick="${action}">${btn}</button></div></div>`;
 }
