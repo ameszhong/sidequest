@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Side Quest">
+<meta name="theme-color" content="#f3ecd9">
+<title>Side Quest ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Baloo+2:wght@500;600;700;800&family=Fredoka:wght@400;500;600;700&family=Caveat:wght@600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* squishy-groovy + collage palette */
+  --pink:#f5a3c7; --pink-soft:#ffd9e8;
+  --gold:#ffd23f; --gold-soft:#ffe9a8;
+  --teal:#36b8a8; --teal-soft:#bdeee6;
+  --lilac:#8a7bd8; --lilac-soft:#ddd6f5;
+  --green:#5cb874; --green-soft:#cdeed3;
+  --orange:#ff7a3d; --red:#e0492f; --blue:#8fc4ff; --purple:#8a7bd8;
+  --ink:#2a2622; --muted:#9a8f82;
+  --cream:#fdf2e0; --paper:#fffdf8; --card:#fffdf8;
+  --line:#2a2622;
+  --shadow:0 7px 0 rgba(42,38,34,.10);
+  --shadow-sm:0 4px 0 rgba(42,38,34,.10);
+  --spring:transform .16s cubic-bezier(.34,1.56,.64,1);
+  --font-display:'Shrikhand',cursive;
+  --font-head:'Baloo 2',system-ui,sans-serif;
+  --font-hand:'Caveat',cursive;
+  --font-serif:'DM Serif Display',serif;
+  --font-body:'Fredoka',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-body);
+  color:var(--ink);
+  background:var(--cream);
+  background-attachment:fixed;
+  overscroll-behavior-y:none;
+  -webkit-font-smoothing:antialiased;
+}
+#grain-layer{display:none;}
+#app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:96px;}
+.screen{display:none;animation:fade .35s ease;}
+.screen.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@keyframes wobble{0%,100%{border-radius:60% 40% 55% 45%/52% 50% 50% 48%;}50%{border-radius:42% 58% 48% 52%/55% 44% 56% 45%;}}
+
+/* ---------- header ---------- */
+.topbar{
+  position:sticky;top:0;z-index:20;
+  padding:max(14px,env(safe-area-inset-top)) 18px 12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--cream);
+}
+.brand{display:flex;align-items:baseline;gap:5px;font-family:var(--font-serif);font-size:25px;color:var(--ink);}
+.brand .b1{font-family:var(--font-display);font-size:26px;color:var(--red);transform:rotate(-3deg);display:inline-block;}
+.brand .b2{font-family:var(--font-serif);font-style:italic;font-size:27px;color:var(--teal);}
+.brand .spark{font-size:18px;animation:spin 6s linear infinite;display:inline-block;color:var(--gold);align-self:center;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.subtle{color:var(--muted);font-family:var(--font-head);font-size:13px;font-weight:600;}
+
+/* ---------- buttons ---------- */
+.btn{
+  border:none;cursor:pointer;font-family:var(--font-head);font-weight:800;font-size:16px;
+  background:var(--ink);color:var(--cream);padding:14px 24px;border-radius:24px;
+  box-shadow:0 5px 0 rgba(42,38,34,.28);transition:var(--spring),box-shadow .1s;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(42,38,34,.28);}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 rgba(42,38,34,.12);}
+.btn.soft{background:var(--lilac);color:#fff;box-shadow:0 5px 0 #6d5fc0;}
+.btn.green{background:var(--green);color:#fff;box-shadow:0 5px 0 #3f9457;}
+.btn.block{width:100%;}
+.btn.lg{padding:18px 24px;font-size:19px;border-radius:28px;}
+.btn:disabled{opacity:.4;cursor:default;box-shadow:none;}
+.icon-btn{
+  width:44px;height:44px;border-radius:52% 48% 50% 50%/50% 52% 48% 50%;border:none;cursor:pointer;
+  background:var(--paper);box-shadow:0 4px 0 rgba(42,38,34,.12);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  transition:var(--spring);
+}
+.icon-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(42,38,34,.12);}
+.icon-btn.on{background:var(--ink);color:var(--cream);}
+
+/* ---------- chips ---------- */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px;scrollbar-width:none;}
+.chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex:0 0 auto;border:none;cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:13.5px;
+  background:var(--paper);color:var(--ink);padding:9px 16px;border-radius:999px;
+  box-shadow:0 3px 0 rgba(42,38,34,.12);transition:var(--spring),background .15s;white-space:nowrap;
+}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,38,34,.12);}
+.chip.on{background:var(--ink);color:var(--cream);}
+
+/* ---------- cards ---------- */
+.wrap{padding:8px 16px 16px;}
+.card{
+  background:var(--card);border-radius:28px;box-shadow:var(--shadow);
+  padding:16px;margin-bottom:15px;position:relative;
+}
+.quest-card{cursor:pointer;transition:var(--spring);}
+.quest-card:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(42,38,34,.10);}
+/* groovy task-row layout: face | body | pts */
+.qc-row{display:flex;align-items:flex-start;gap:13px;margin-top:22px;}
+.qc-face{flex:0 0 auto;width:54px;height:54px;border-radius:54% 46% 50% 50%/50% 54% 46% 50%;
+  display:flex;align-items:center;justify-content:center;font-size:27px;}
+.qc-body{flex:1;min-width:0;}
+.qc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.qc-title{font-family:var(--font-head);font-size:17px;font-weight:700;line-height:1.15;}
+.qc-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;align-items:center;}
+.tag{font-family:var(--font-head);font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--lilac-soft);color:#5a4a9a;}
+.tag.mode-solo{background:var(--teal-soft);color:#1c7a6e;}
+.tag.mode-duo{background:var(--pink-soft);color:#bb4b80;}
+.tag.eff{background:var(--gold-soft);color:#9a7410;}
+.pts{
+  flex:0 0 auto;background:var(--gold);color:var(--ink);font-family:var(--font-display);
+  font-weight:400;font-size:17px;padding:8px 12px;border-radius:50% 47% 53% 50%/52% 50% 50% 48%;
+  box-shadow:0 4px 0 rgba(42,38,34,.16);
+  transform:rotate(-5deg);white-space:nowrap;display:inline-flex;flex-direction:column;align-items:center;line-height:.85;gap:0;}
+.pts .pst{font-family:var(--font-head);font-weight:600;font-size:8.5px;text-transform:lowercase;}
+.pts.t-gold{background:var(--gold);}
+.pts.t-teal{background:var(--teal);color:#fff;}
+.pts.t-pink{background:var(--pink);color:#fff;}
+.pts.t-lilac{background:var(--lilac);color:#fff;}
+.pts.t-green{background:var(--green);color:#fff;}
+.proof-hero{width:100%;height:180px;object-fit:cover;border-radius:20px;margin-bottom:12px;display:block;background:var(--lilac-soft);}
+.statebadge{
+  position:absolute;top:-8px;right:18px;font-family:var(--font-head);font-size:11px;font-weight:700;
+  padding:4px 12px;border-radius:999px;background:var(--ink);color:var(--cream);transform:rotate(3deg);z-index:2;box-shadow:0 3px 0 rgba(42,38,34,.2);}
+
+/* ---------- bottom nav ---------- */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  max-width:480px;margin:0 auto;
+  padding:12px 14px max(12px,env(safe-area-inset-bottom));
+  display:flex;justify-content:space-around;align-items:center;
+  background:var(--paper);border-radius:30px 30px 0 0;box-shadow:0 -4px 18px rgba(42,38,34,.08);
+}
+.nav-item{
+  border:none;background:none;cursor:pointer;font-family:var(--font-head);
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--muted);font-size:10.5px;font-weight:600;padding:4px 8px;border-radius:14px;
+  transition:color .15s;
+}
+.nav-item .ic{width:42px;height:42px;border-radius:54% 46% 50% 50%/50% 54% 46% 50%;
+  background:var(--icc,#e6dccb);color:var(--ink);display:flex;align-items:center;justify-content:center;transition:var(--spring);}
+.nav-item .ic svg{width:23px;height:23px;}
+.nav-item:active .ic{transform:scale(.9);}
+.nav-item.on{color:var(--ink);}
+.nav-item.on .ic{background:var(--ink);color:var(--cream);transform:translateY(-2px) rotate(-5deg) scale(1.05);}
+.nav-item.fab .ic{
+  background:var(--green);width:52px;height:52px;border-radius:54% 46% 50% 50%/50% 54% 46% 50%;
+  box-shadow:0 5px 0 #3f9457;color:#fff;
+}
+.nav-item.fab .ic svg{width:26px;height:26px;}
+.nav-item.fab:active .ic{transform:translateY(3px);box-shadow:0 2px 0 #3f9457;}
+.nav-item.fab.on .ic{transform:rotate(-8deg) scale(1.04);}
+
+/* ---------- hero / home ---------- */
+.hero{
+  margin:6px 0 8px;padding:6px 22px 20px;
+  color:var(--ink);position:relative;overflow:hidden;text-align:center;
+}
+.hero-wave{position:absolute;top:0;left:-10%;width:120%;height:230px;background:var(--pink);
+  border-radius:0 0 50% 50%/0 0 26% 26%;z-index:0;}
+.bal-blob{position:relative;z-index:1;margin:14px auto 0;width:208px;height:208px;
+  background:radial-gradient(circle at 36% 30%,var(--gold),var(--orange));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7a2e00;
+  border-radius:60% 40% 55% 45%/52% 50% 50% 48%;box-shadow:0 12px 0 rgba(220,110,40,.22);
+  animation:wobble 6s ease-in-out infinite;}
+.bal-blob .face{font-family:var(--font-head);font-weight:700;font-size:26px;margin-bottom:-4px;opacity:.85;letter-spacing:-1px;transition:font-size .2s;}
+.bal-blob.celebrate{animation:celebrate .9s cubic-bezier(.34,1.7,.5,1);}
+.bal-blob.celebrate .face{font-size:34px;}
+@keyframes celebrate{
+  0%{transform:scale(1) rotate(0);}
+  15%{transform:scale(1.22) rotate(-7deg);}
+  32%{transform:scale(.86) rotate(6deg);}
+  50%{transform:scale(1.12) rotate(-4deg);}
+  68%{transform:scale(.95) rotate(2deg);}
+  84%{transform:scale(1.04) rotate(-1deg);}
+  100%{transform:scale(1) rotate(0);}
+}
+.doodle{pointer-events:none;overflow:visible;}
+.bal{font-family:var(--font-display);font-size:58px;letter-spacing:0;line-height:.85;}
+.bal small{font-family:var(--font-head);font-size:16px;font-weight:700;}
+.bal-label{font-family:var(--font-head);font-size:13px;font-weight:600;}
+.greet{font-family:var(--font-head);font-weight:600;font-size:16px;color:#8a3a60;position:relative;z-index:1;padding-top:6px;}
+.progress-wrap{margin-top:14px;}
+.progress-wrap{position:relative;z-index:1;margin:16px 6px 0;}
+.hd-blob{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
+  border-radius:54% 46% 50% 50%/50% 54% 46% 50%;vertical-align:-11px;margin-right:9px;transform:rotate(-5deg);}
+.hd-blob svg{width:23px;height:23px;}
+.avatar-blob{cursor:pointer;}
+.avatar-btn{display:flex;align-items:center;justify-content:center;}
+.ap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+.ap-cell{border:none;cursor:pointer;aspect-ratio:1;border-radius:50% 46% 52% 48%/48% 52% 46% 52%;
+  display:flex;align-items:center;justify-content:center;transition:var(--spring);}
+.ap-cell:active{transform:scale(.92);}
+.ap-cell.on{outline:3px solid var(--ink);outline-offset:2px;}
+.ap-colors{display:flex;gap:12px;flex-wrap:wrap;}
+.ap-swatch{width:38px;height:38px;border:none;cursor:pointer;border-radius:54% 46% 50% 50%/50% 54% 46% 50%;transition:var(--spring);}
+.ap-swatch:active{transform:scale(.9);}
+.ap-swatch.on{outline:3px solid var(--ink);outline-offset:2px;}
+.progress-txt{font-family:var(--font-head);font-size:12.5px;font-weight:600;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;}
+.prog-goal{display:inline-flex;align-items:center;gap:6px;min-width:0;flex:1;justify-content:center;}
+.reward-pill{background:var(--paper);padding:4px 8px 4px 12px;border-radius:999px;font-weight:600;color:var(--ink);
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;min-width:0;transition:var(--spring);box-shadow:0 3px 0 rgba(42,38,34,.14);}
+.reward-pill:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,38,34,.14);}
+.reward-pill .rp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+.reward-pill .rp-caret{flex:0 0 auto;opacity:.6;display:inline-flex;align-items:center;}
+.track-row{display:flex;align-items:center;gap:14px;padding:14px;border-radius:24px;background:var(--paper);
+  box-shadow:var(--shadow-sm);margin-bottom:12px;cursor:pointer;transition:var(--spring);}
+.track-row:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,38,34,.10);}
+.track-row.sel{background:var(--gold-soft);box-shadow:0 4px 0 rgba(220,160,30,.3);}
+.track-check{flex:0 0 auto;color:var(--orange);font-size:22px;font-weight:800;}
+.progress-bar{height:16px;border-radius:999px;background:rgba(42,38,34,.10);overflow:hidden;position:relative;}
+.progress-fill{height:100%;background:var(--orange);border-radius:999px;transition:width .8s cubic-bezier(.34,1.4,.5,1);}
+
+.section-h{font-family:var(--font-serif);font-size:24px;margin:24px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;}
+.section-h .link{font-family:var(--font-head);font-size:13px;color:var(--muted);font-weight:600;cursor:pointer;}
+
+/* surprise */
+.surprise-btn{
+  width:100%;border:none;cursor:pointer;font-family:var(--font-head);font-weight:800;letter-spacing:.3px;
+  background:var(--purple);color:#fff;font-size:21px;padding:18px;border-radius:30px;
+  box-shadow:0 7px 0 #6d5fc0;transition:var(--spring),box-shadow .1s;
+  display:flex;align-items:center;justify-content:center;gap:12px;
+}
+.surprise-btn:active{transform:translateY(5px);box-shadow:0 2px 0 #6d5fc0;}
+.dice{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;
+  background:#fffdf8;border-radius:54% 46% 50% 50%/50% 54% 46% 50%;transform:rotate(-6deg);}
+.dice svg{width:21px;height:21px;}
+
+/* ---------- empty ---------- */
+.empty{text-align:center;padding:36px 24px;color:var(--muted);}
+.empty .e-emoji{font-size:54px;display:block;margin-bottom:10px;}
+.empty .e-title{font-family:var(--font-serif);color:var(--ink);font-size:24px;margin-bottom:4px;}
+
+/* ---------- sheet / modal ---------- */
+.scrim{
+  position:fixed;inset:0;z-index:50;background:rgba(22,19,16,.45);
+  display:none;align-items:flex-end;justify-content:center;
+}
+.scrim.open{display:flex;animation:fade .2s;}
+.sheet{
+  position:relative;width:100%;max-width:480px;background:var(--cream);border-radius:34px 34px 0 0;
+  padding:10px 18px max(24px,env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto;
+  animation:up .3s cubic-bezier(.2,.9,.2,1);
+}
+@keyframes up{from{transform:translateY(100%);}to{transform:none;}}
+.grab{width:46px;height:5px;border-radius:999px;background:rgba(42,38,34,.25);margin:8px auto 14px;}
+.sheet-close{position:absolute;top:16px;right:18px;z-index:5;width:36px;height:36px;border:none;cursor:pointer;
+  background:var(--paper);color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;
+  box-shadow:var(--shadow-sm);transition:var(--spring),box-shadow .1s;}
+.sheet-close:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,38,34,.12);}
+.sheet h2{font-family:var(--font-serif);font-size:30px;margin:4px 0 14px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-family:var(--font-head);font-size:13px;font-weight:700;margin-bottom:7px;color:var(--muted);}
+.field input[type=text],.field input[type=number],.field textarea,.field select{
+  width:100%;border:2px solid rgba(42,38,34,.14);border-radius:16px;padding:13px 15px;
+  font-family:var(--font-body);font-size:16px;background:var(--paper);color:var(--ink);outline:none;transition:border .15s;
+}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange);}
+.field textarea{resize:none;min-height:70px;line-height:1.4;}
+.seg{display:flex;gap:7px;flex-wrap:wrap;}
+.seg button{
+  flex:1 1 auto;border:none;background:var(--paper);cursor:pointer;font-family:var(--font-head);box-shadow:0 3px 0 rgba(42,38,34,.10);
+  font-weight:700;font-size:13.5px;padding:11px 8px;border-radius:14px;color:var(--ink);transition:var(--spring);min-width:70px;
+}
+.seg button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(42,38,34,.10);}
+.seg button.on{background:var(--ink);color:var(--cream);}
+.pts-preview{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--gold-soft);border-radius:22px;padding:14px 18px;margin-bottom:16px;
+}
+.pts-preview .big{font-family:var(--font-display);font-size:34px;color:var(--ink);}
+.toggle{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;}
+.toggle input{width:20px;height:20px;accent-color:var(--ink);}
+
+/* detail */
+.detail-actions{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.row{display:flex;gap:10px;}
+.row>*{flex:1;}
+
+/* document-it */
+.doc-drop{
+  border:2.5px dashed rgba(42,38,34,.3);border-radius:24px;padding:30px 16px;text-align:center;cursor:pointer;
+  background:var(--gold-soft);transition:var(--spring);
+}
+.doc-drop:active{transform:scale(.98);}
+.doc-drop .di{font-size:40px;display:block;margin-bottom:8px;}
+#docPreview{width:100%;border-radius:20px;margin-bottom:14px;display:none;}
+
+/* reward card */
+.reward-card{display:flex;align-items:center;gap:14px;padding:16px 18px;}
+.reward-emoji{font-size:30px;flex:0 0 auto;}
+.reward-mid{flex:1;min-width:0;}
+.reward-title{font-family:var(--font-head);font-weight:700;font-size:16px;}
+.reward-cost{font-family:var(--font-head);font-size:13px;color:var(--muted);font-weight:600;margin-top:2px;}
+.reward-mini-bar{height:9px;border-radius:999px;background:rgba(42,38,34,.10);margin-top:8px;overflow:hidden;}
+.reward-mini-fill{height:100%;background:var(--green);border-radius:999px;}
+.redeemable{background:var(--green-soft);box-shadow:0 7px 0 rgba(92,184,116,.35);}
+
+/* stats */
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 16px;}
+.stat-box{background:var(--card);border-radius:26px;padding:18px;box-shadow:var(--shadow-sm);}
+.stat-num{font-family:var(--font-display);font-size:38px;letter-spacing:0;}
+.stat-lbl{font-family:var(--font-head);font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.gallery{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 16px;}
+.gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;cursor:pointer;}
+.gallery .gph{
+  width:100%;aspect-ratio:1;border-radius:16px;background:var(--lilac-soft);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+}
+.tagbar{margin:0 16px;}
+.tagrow{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.tagrow .tn{width:90px;font-family:var(--font-head);font-size:13px;font-weight:600;text-transform:capitalize;}
+.tagrow .tb{flex:1;height:14px;border-radius:999px;background:rgba(42,38,34,.10);overflow:hidden;}
+.tagrow .tf{height:100%;background:var(--lilac);border-radius:999px;}
+.tagrow .tc{font-family:var(--font-display);font-size:14px;color:var(--ink);width:24px;text-align:right;}
+
+/* toast + points pop */
+#toast{
+  position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--cream);padding:13px 22px;border-radius:999px;font-family:var(--font-head);font-weight:700;font-size:14px;
+  z-index:80;opacity:0;transition:.3s;box-shadow:0 6px 0 rgba(42,38,34,.25);pointer-events:none;max-width:90%;text-align:center;
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#pointsPop{
+  position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  pointer-events:none;flex-direction:column;
+}
+#pointsPop.show{display:flex;}
+.pp-num{font-family:var(--font-display);font-size:120px;color:var(--orange);animation:pop 1.4s ease forwards;-webkit-text-stroke:4px var(--ink);paint-order:stroke;}
+.pp-sub{font-family:var(--font-hand);font-size:32px;font-weight:700;color:var(--ink);opacity:0;animation:ppsub 1.4s ease forwards;}
+@keyframes pop{0%{transform:scale(.3) rotate(-12deg);opacity:0;}30%{transform:scale(1.2) rotate(4deg);opacity:1;}55%{transform:scale(1) rotate(0);}80%{opacity:1;}100%{transform:scale(.9) translateY(-30px);opacity:0;}}
+@keyframes ppsub{0%,25%{opacity:0;}45%{opacity:1;}80%{opacity:1;}100%{opacity:0;transform:translateY(-20px);}}
+.confetti{position:fixed;top:-20px;font-size:22px;z-index:88;pointer-events:none;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2;}}
+
+/* misc */
+.search{position:relative;margin:0 16px 10px;}
+.search input{width:100%;border:none;border-radius:18px;padding:14px 16px 14px 44px;font-size:16px;
+  font-family:var(--font-body);background:var(--paper);box-shadow:var(--shadow-sm);outline:none;}
+.search .si{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:17px;opacity:.6;}
+.companions-line{font-family:var(--font-head);font-size:13px;color:var(--muted);font-weight:600;margin-top:6px;}
+.desc{font-size:15px;color:#4a443c;line-height:1.5;margin-top:8px;}
+.divider{height:0;border-top:2px dashed rgba(42,38,34,.2);margin:16px 0;}
+.ledger-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1.5px dashed rgba(42,38,34,.18);font-family:var(--font-head);font-size:14px;font-weight:600;}
+.ledger-row .lr-r{font-family:var(--font-display);font-size:16px;}
+.lr-r.pos{color:#2f8f4f;}.lr-r.neg{color:var(--red);}
+.warn{font-size:12px;color:var(--red);font-weight:700;}
+.skip-link{text-align:center;font-family:var(--font-head);font-size:13.5px;font-weight:700;color:var(--muted);text-decoration:underline;cursor:pointer;padding:6px;}
+</style>
+</head>
+<body>
+<svg id="grain-layer" width="100%" height="100%"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="topbar">
+      <div class="brand"><span class="b1">Side</span><span class="b2">Quest</span><span class="spark">✦</span></div>
+      <button class="icon-btn avatar-btn" id="avatarBtn" onclick="go('stats')" aria-label="your stats"></button>
+    </div>
+    <div class="hero" id="hero"></div>
+    <div class="wrap" style="padding-bottom:0">
+      <button class="surprise-btn" onclick="surpriseMe()"><span class="dice" id="dice"><svg viewBox="0 0 24 24" fill="none" stroke="#2a2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="9" cy="9" r="1.3" fill="#2a2622" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="#2a2622" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="#2a2622" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="#2a2622" stroke="none"/></svg></span> surprise me</button>
+    </div>
+    <div class="section-h" style="margin-top:18px">filter the vibe</div>
+    <div class="wrap" style="padding-top:0;padding-bottom:4px"><div class="chips" id="homeFilters"></div></div>
+    <div class="section-h">next up <span class="link" onclick="go('board')">see board →</span></div>
+    <div class="wrap" id="nextUpList"></div>
+  </section>
+
+  <!-- ============ IDEA BANK ============ -->
+  <section class="screen" id="screen-bank">
+    <div class="topbar">
+      <div class="brand" style="font-size:23px"><span class="hd-blob" style="background:#ffd23f"><svg viewBox="0 0 24 24" fill="none" stroke="#2a2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6a5.4 5.4 0 0 0-3.4 9.6c.8.7 1.2 1.5 1.3 2.3h4.2c.1-.8.5-1.6 1.3-2.3A5.4 5.4 0 0 0 12 3.6Z"/><path d="M9.7 18.4h4.6M10.6 20.8h2.8"/></svg></span>idea bank</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="subtle" id="bankCount"></span>
+        <button class="icon-btn" id="sortBtn" onclick="openSortPicker()" aria-label="sort">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h12M3 12h9M3 18h6M17 8l4-4 4 4M21 4v16"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="search"><span class="si">🔍</span><input id="searchInput" placeholder="search quests…" oninput="renderBank()"></div>
+    <div class="wrap" style="padding-top:0;padding-bottom:6px"><div class="chips" id="bankFilters"></div></div>
+    <div class="wrap" id="bankList"></div>
+  </section>
+
+  <!-- ============ BOARD ============ -->
+  <section class="screen" id="screen-board">
+    <div class="topbar"><div class="brand" style="font-size:23px"><span class="hd-blob" style="background:#36b8a8"><svg viewBox="0 0 24 24" fill="none" stroke="#fffdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4h6M8 6.4h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z"/><path d="m9.6 12 1.5 1.5 3.1-3.2"/></svg></span>the board</div></div>
+    <div class="wrap" style="padding-top:0;padding-bottom:6px"><div class="chips" id="boardTabs"></div></div>
+    <div class="wrap" id="boardList"></div>
+  </section>
+
+  <!-- ============ REWARDS ============ -->
+  <section class="screen" id="screen-rewards">
+    <div class="topbar">
+      <div class="brand" style="font-size:23px"><span class="hd-blob" style="background:#f5a3c7"><svg viewBox="0 0 24 24" fill="none" stroke="#2a2622" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 9.6h14.4v8.6a1 1 0 0 1-1 1H5.8a1 1 0 0 1-1-1V9.6Z"/><path d="M3.8 9.6h16.4V6.7H3.8zM12 6.7v12.5"/><path d="M12 6.7c-1.8-2.7-4.6-1-2.8.1.7.4 2.8-.1 2.8-.1Zm0 0c1.8-2.7 4.6-1 2.8.1-.7.4-2.8-.1-2.8-.1Z"/></svg></span>rewards</div>
+      <button class="icon-btn" onclick="openReward()">＋</button>
+    </div>
+    <div class="hero" id="rewardHero"></div>
+    <div class="section-h">your rewards</div>
+    <div class="wrap" id="rewardList"></div>
+    <div class="section-h">redemption history</div>
+    <div class="wrap" id="redeemHistory"></div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="screen" id="screen-stats">
+    <div class="topbar"><div class="brand" style="font-size:23px"><span class="hd-blob avatar-blob" id="statsAvatar" onclick="openAvatarPicker()"></span>your stats</div>
+      <button class="icon-btn" onclick="openAvatarPicker()" aria-label="customize sticker"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+    </div>
+    <div class="stat-grid" id="statGrid"></div>
+    <div class="section-h">what you actually do</div>
+    <div class="tagbar" id="tagBreakdown"></div>
+    <div class="section-h">proof wall ✨</div>
+    <div class="gallery" id="proofGallery"></div>
+    <div class="section-h">points ledger</div>
+    <div class="wrap" id="ledgerList"></div>
+    <div class="wrap"><button class="btn ghost block" onclick="resetAll()">reset everything</button></div>
+  </section>
+
+  <!-- ============ NAV ============ -->
+  <nav class="nav">
+    <button class="nav-item on" data-screen="home" onclick="go('home')"><span class="ic" style="--icc:#ff7a3d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 11.4 12 4.2l8.4 7.2M6 10.2v9.3h12v-9.3M10 19.5v-4.6h4v4.6"/></svg></span>home</button>
+    <button class="nav-item" data-screen="bank" onclick="go('bank')"><span class="ic" style="--icc:#ffd23f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6a5.4 5.4 0 0 0-3.4 9.6c.8.7 1.2 1.5 1.3 2.3h4.2c.1-.8.5-1.6 1.3-2.3A5.4 5.4 0 0 0 12 3.6Z"/><path d="M9.7 18.4h4.6M10.6 20.8h2.8"/></svg></span>bank</button>
+    <button class="nav-item fab" onclick="openQuest()"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></span></button>
+    <button class="nav-item" data-screen="board" onclick="go('board')"><span class="ic" style="--icc:#36b8a8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.4h6M8 6.4h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z"/><path d="m9.6 12 1.5 1.5 3.1-3.2"/></svg></span>board</button>
+    <button class="nav-item" data-screen="rewards" onclick="go('rewards')"><span class="ic" style="--icc:#f5a3c7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 9.6h14.4v8.6a1 1 0 0 1-1 1H5.8a1 1 0 0 1-1-1V9.6Z"/><path d="M3.8 9.6h16.4V6.7H3.8zM12 6.7v12.5"/><path d="M12 6.7c-1.8-2.7-4.6-1-2.8.1.7.4 2.8-.1 2.8-.1Zm0 0c1.8-2.7 4.6-1 2.8.1-.7.4-2.8-.1-2.8-.1Z"/></svg></span>rewards</button>
+  </nav>
+</div>
+
+<!-- ============ SHEETS ============ -->
+<div class="scrim" id="scrim" onclick="if(event.target===this)closeSheet()">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="toast"></div>
+<div id="pointsPop"></div>
+<input type="file" id="filePick" accept="image/*" capture="environment" style="display:none">
+
+<script>
+/* ========================================================================
+   DATA  (mirrors PRD §6 — quests / rewards / point_ledger, all with user_id)
+   Persisted to localStorage. Swap this layer for Supabase later, UI unchanged.
+======================================================================== */
+const USER_ID = "me";
+const KEY = "sidequest_v1";
+const uid = () => 'q' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+const EFFORT_W = {low:1, medium:2, high:3};
+const TIME_W = {under_30m:1, "30m_2h":2, half_day:3, full_day_plus:4};
+const TIME_LBL = {under_30m:"under 30m","30m_2h":"30m–2h",half_day:"half day",full_day_plus:"full day+"};
+const STATUS_LBL = {idea:"idea",next_up:"next up",in_progress:"in progress",completed:"done"};
+const ALL_TAGS = ["mindful","outdoors","social","creative","connection","food","movement","growth","courage","reflective","fun","free","nostalgic","playful"];
+const calcPoints = (e,t)=> (EFFORT_W[e]*TIME_W[t])*10;
+const ptsClass = p => p<=20?"t-gold":p<=40?"t-teal":p<=60?"t-pink":p<=90?"t-lilac":"t-green";
+const ptsBadge = (p,extra="") => `<span class="pts ${ptsClass(p)}" style="${extra}">${p} <span class="pst">pts</span></span>`;
+
+const SEED_VERSION = 2;   // bump when seedQuests() changes to push new ones into existing installs
+let DB = load();
+
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if(raw){ try{ const db=JSON.parse(raw); migrateSeeds(db); return db; }catch(e){} }
+  const db = {quests:[], rewards:[], ledger:[], avatar:{doodle:"sparkle",color:"#8a7bd8"}, seeded:true, seedVersion:SEED_VERSION};
+  seed(db);
+  save(db);
+  return db;
+}
+// add any new seed quests (by title) that an existing install hasn't seen yet — runs once per version bump
+function migrateSeeds(db){
+  if(db.seedVersion===SEED_VERSION) return;
+  const have = new Set((db.quests||[]).map(q=>q.title));
+  seedQuests().forEach(q=>{ if(!have.has(q.title)) db.quests.push(q); });
+  db.seedVersion = SEED_VERSION;
+  save(db);
+}
+function save(db=DB){ localStorage.setItem(KEY, JSON.stringify(db)); }
+
+/* ---- balance from ledger (source of truth) ---- */
+const balance = () => DB.ledger.reduce((s,l)=>s+l.delta,0);
+const lifetimeEarned = () => DB.ledger.filter(l=>l.delta>0).reduce((s,l)=>s+l.delta,0);
+
+function addLedger(delta, reason, ref_id){
+  DB.ledger.push({id:uid(), user_id:USER_ID, delta, reason, ref_id, created_at:Date.now()});
+}
+
+/* ========================================================================
+   SEED BANK (PRD §8)
+======================================================================== */
+function mkQuest(o){
+  const points = o.points ?? calcPoints(o.effort,o.time_estimate);
+  return Object.assign({
+    id:uid(), user_id:USER_ID, description:"", companions:[],
+    points, points_overridden:false, location_tag:null, source:"seed",
+    created_at:Date.now(), updated_at:Date.now(), started_at:null, completed_at:null,
+    proof_photo_url:null, proof_skipped:false, visibility:"private", status:"idea"
+  }, o, {points});
+}
+function seedQuests(){
+  const S = (title,tags,effort,time,extra={})=>mkQuest(Object.assign({title,tags,effort,time_estimate:time,mode:"solo"},extra));
+  const D = (title,tags,effort,time,extra={})=>mkQuest(Object.assign({title,tags,effort,time_estimate:time,mode:"duo"},extra));
+  return [
+    S("Go outside with a book and read in public — no headphones or phone",["outdoors","mindful","free"],"low","30m_2h"),
+    S("Send a postcard to someone you love — don't tell them it's coming",["connection"],"low","under_30m",{proof_skipped:true}),
+    S("Browse a garden center and get yourself a plant — give it a name",["creative","free"],"low","30m_2h"),
+    S("Track your habits for 30 days with a handwritten tracker",["growth"],"medium","full_day_plus"),
+    S("Bake something from scratch — eat it warm",["food","creative"],"medium","30m_2h"),
+    S("Write a letter to your future self on FutureMe.org — arrive in 1 year",["reflective"],"low","under_30m"),
+    S("Revisit a place from your childhood",["nostalgic","outdoors"],"medium","half_day"),
+    S("Go to a museum alone with headphones",["creative"],"low","30m_2h"),
+    S("Take a pottery class — embrace being terrible at something",["creative","courage"],"high","half_day"),
+    S("Wear your best outfit and take yourself out for dinner",["courage"],"medium","30m_2h"),
+    S("Start a movie rating list — watch one tonight",["creative"],"low","30m_2h"),
+    S("Get a jump rope — learn to double jump",["movement"],"medium","30m_2h"),
+    S("Talk to a stranger with zero agenda — just genuine curiosity",["social","courage"],"medium","under_30m"),
+    S("Fix that one small thing you've been procrastinating — today",["growth"],"low","under_30m"),
+    S("Read 50 pages in one sitting — train your focus",["mindful"],"low","30m_2h"),
+    S("Cook a meal you've never made before",["food","creative"],"medium","30m_2h"),
+    S("Fill 3 pages in a journal — just write, no thinking",["reflective"],"low","under_30m"),
+    S("Write out your perfect day in detail — where, what, who",["reflective"],"low","30m_2h"),
+    S("Wake up before sunrise and watch the city wake up",["outdoors"],"medium","30m_2h"),
+    S("Do one thing today your future self would thank you for",["growth"],"low","under_30m",{proof_skipped:true}),
+    D("Walk to a neighbourhood neither of you has explored",["outdoors"],"medium","half_day"),
+    D("Thrift outfits for each other — small limit, no vetoes",["creative","fun"],"medium","30m_2h"),
+    D("Go to a park and make up backstories for strangers",["playful"],"low","30m_2h"),
+    D("Watch the sunset with both phones on flight mode",["mindful","outdoors"],"low","30m_2h"),
+    D("Go outside with a blanket and do nothing",["mindful"],"low","30m_2h"),
+    D("Go to a bookstore and pick a book for each other",["creative"],"low","30m_2h"),
+    D("Start a note of inside jokes — add to it forever",["connection"],"low","under_30m"),
+    D("Photo walk with one rule: one theme only (colours, shadows, doors…)",["creative","outdoors"],"low","30m_2h"),
+    D("Borrow a dog and take it for a walk",["outdoors","fun"],"medium","30m_2h"),
+    D("Watch their all-time favourite film with no phones",["connection"],"low","30m_2h"),
+    D("Try a sport or class neither of you has done before",["courage","movement"],"high","half_day"),
+    D("Cook a three-course meal from scratch",["food","creative"],"high","half_day"),
+    D("Two hours, no phones, just walk",["mindful","outdoors"],"low","30m_2h"),
+    D("Learn a new skill together from YouTube — start to finish",["growth"],"medium","half_day"),
+    D("Build a playlist that captures who you are together",["creative"],"low","30m_2h"),
+    D("Wake up early and hike before the world wakes up",["outdoors"],"medium","half_day"),
+    D("Read to each other — one chapter each",["connection"],"low","30m_2h"),
+    D("Vlog your day together — edit nothing",["creative"],"medium","half_day"),
+    D("Learn a dance routine and perform it for absolutely no one",["creative","fun"],"high","half_day"),
+    D("Do a random act of kindness for a stranger — don't tell anyone",["connection"],"low","under_30m",{proof_skipped:true}),
+    // ---- batch 2 (consolidated from reference lists) ----
+    S("Reconnect with someone you've lost touch with — call, don't text",["connection","courage"],"low","under_30m"),
+    S("Leave an anonymous uplifting note for a stranger to find",["connection","fun"],"low","under_30m"),
+    S("Learn 20 words of a language you don't speak",["growth"],"low","30m_2h"),
+    S("Write a letter to someone who shaped you — and actually send it",["connection","reflective"],"low","30m_2h"),
+    S("Get a library card somewhere you've never been",["free","growth"],"low","30m_2h"),
+    S("Watch the sunset from a spot you've never been",["outdoors","mindful"],"low","30m_2h"),
+    S("Read a book in a genre you'd never normally pick",["creative","growth"],"medium","full_day_plus"),
+    S("Take yourself to a café alone — no phone, just watch the world",["mindful","courage"],"low","30m_2h"),
+    S("Take a solo trip somewhere new — even just for a day",["outdoors","courage"],"high","full_day_plus"),
+    S("Learn one magic trick and actually pull it off",["fun","creative"],"low","30m_2h"),
+    S("Swim in natural water — lake, river, or sea",["outdoors","courage"],"medium","half_day"),
+    S("Spend a full day completely offline",["mindful"],"medium","full_day_plus"),
+    S("Cook a meal for someone you love",["food","connection"],"medium","30m_2h"),
+    S("Watch a documentary on something you know nothing about",["creative","growth"],"low","30m_2h"),
+    S("Learn to play one song on an instrument",["creative","growth"],"medium","half_day"),
+    S("Write 100 things you're grateful for in one sitting",["reflective"],"low","30m_2h"),
+    S("Sign up for a class in something totally outside your world",["courage","growth"],"high","half_day"),
+    S("Go for a long walk or run with no music — just your thoughts",["movement","mindful"],"low","30m_2h"),
+    S("Spend a night stargazing — bonus for sleeping under them",["outdoors","mindful"],"medium","half_day"),
+    S("Make something with your hands from scratch",["creative"],"medium","30m_2h"),
+    S("Volunteer for a day — shelter, kitchen, anywhere",["connection","courage"],"medium","half_day"),
+    S("Meditate 10 minutes a day for 10 days straight",["mindful","growth"],"medium","full_day_plus"),
+    S("Start a creative project with zero plan",["creative","courage"],"medium","half_day"),
+    S("Finally visit that place in your city you keep driving past",["outdoors"],"low","30m_2h"),
+    S("Go 24 hours without complaining",["growth"],"medium","full_day_plus",{proof_skipped:true}),
+    S("Go to a live event solo — music, comedy, sport, anything",["fun","courage"],"medium","half_day"),
+    S("Spend a morning in complete silence",["mindful"],"low","30m_2h"),
+    S("Write a poem — it's allowed to be terrible",["creative","reflective"],"low","under_30m"),
+    S("Photograph your own city like a first-time tourist",["creative","outdoors"],"low","30m_2h"),
+    S("Say no — comfortably — three times this week",["growth","courage"],"medium","full_day_plus",{proof_skipped:true}),
+    S("Do one thing that genuinely scares you",["courage"],"high","30m_2h"),
+    S("Go somewhere alone you'd usually only go with others",["courage"],"medium","30m_2h"),
+    S("Have the conversation you've been avoiding",["courage","connection"],"medium","30m_2h",{proof_skipped:true}),
+    S("Forgive someone — even if they never find out",["reflective","growth"],"low","30m_2h",{proof_skipped:true}),
+    S("Live one full day exactly as your ideal self would",["growth","reflective"],"medium","full_day"),
+    S("Spend a day doing only what your 10-year-old self would love",["fun","playful"],"medium","full_day"),
+    S("Write your own eulogy — what do you want said?",["reflective"],"low","30m_2h"),
+    S("Make something and share it publicly",["creative","courage"],"medium","half_day"),
+    S("Spend real time with someone much older or younger than you",["connection"],"low","30m_2h"),
+    S("Tell someone you love them — and mean it completely",["connection","courage"],"low","under_30m",{proof_skipped:true}),
+    S("Write your own user manual — how you work, what you need",["reflective","creative"],"low","30m_2h"),
+    S("Treat yourself like royalty for one day",["fun"],"medium","full_day"),
+    S("Compliment someone you admire from afar — out loud",["courage","connection"],"low","under_30m"),
+    S("Reset your whole space in one deep clean",["growth"],"medium","30m_2h"),
+    S("Spend on an experience, not a thing",["fun"],"medium","half_day"),
+  ];
+}
+function seed(db){
+  db.quests = seedQuests();
+  db.rewards = [
+    {id:uid(),user_id:USER_ID,title:"Small treat (fancy coffee / dessert)",cost_points:50,status:"available",redeemed_at:null,created_at:Date.now(),emoji:"☕"},
+    {id:uid(),user_id:USER_ID,title:"New book or small item under $30",cost_points:150,status:"available",redeemed_at:null,created_at:Date.now(),emoji:"📚"},
+    {id:uid(),user_id:USER_ID,title:"Nice dinner out",cost_points:300,status:"available",redeemed_at:null,created_at:Date.now(),emoji:"🍝"},
+    {id:uid(),user_id:USER_ID,title:"Big reward (concert / day trip / that thing)",cost_points:600,status:"available",redeemed_at:null,created_at:Date.now(),emoji:"🎉"},
+  ];
+  db.ledger = [];
+}
+
+/* ========================================================================
+   NAVIGATION
+======================================================================== */
+let activeScreen = "home";
+function go(s){
+  activeScreen = s;
+  document.querySelectorAll(".screen").forEach(el=>el.classList.toggle("active", el.id==="screen-"+s));
+  document.querySelectorAll(".nav-item[data-screen]").forEach(el=>el.classList.toggle("on", el.dataset.screen===s));
+  window.scrollTo(0,0);
+  renderAll();
+}
+
+/* ========================================================================
+   HELPERS
+======================================================================== */
+const REWARD_EMOJI = ["🎁","☕","📚","🍝","🎉","🌸","✨","🛍️","🍰","🎬"];
+const emojiForTag = t => ({outdoors:"🌳",mindful:"🧘",food:"🍳",creative:"🎨",social:"💬",connection:"💞",movement:"🏃",growth:"🌱",courage:"🔥",reflective:"📓",fun:"🎈",free:"🆓",nostalgic:"📼",playful:"🃏"}[t]||"✦");
+function questById(id){ return DB.quests.find(q=>q.id===id); }
+function timeAgo(ts){ const d=(Date.now()-ts)/1000; if(d<60)return"just now"; if(d<3600)return Math.floor(d/60)+"m ago"; if(d<86400)return Math.floor(d/3600)+"h ago"; return Math.floor(d/86400)+"d ago"; }
+
+/* ---- single-line hand-drawn doodles ---- */
+const DOODLE_SET = {
+  star:c=>`<path d="M12 2l2.8 6.5L22 9l-5 4.3L18.5 21 12 17l-6.5 4 1.5-7.7L2 9l7.2-.5z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  sparkle:c=>`<path d="M12 2c1 6 3 8 9 10-6 2-8 4-9 10-1-6-3-8-9-10 6-2 8-4 9-10z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  spiral:c=>`<path d="M12 12a3 3 0 10-3 3 5 5 0 005-5 7 7 0 00-7-7" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+  heart:c=>`<path d="M12 20S4 14 4 8.5A3.5 3.5 0 0112 6a3.5 3.5 0 018 2.5C20 14 12 20 12 20z" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`,
+  sun:c=>`<circle cx="12" cy="12" r="4.3" fill="none" stroke="${c}" stroke-width="1.8"/><g stroke="${c}" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></g>`,
+  squiggle:c=>`<path d="M2 14 Q7 4 12 14 T22 14" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/>`,
+  flower:c=>`<g fill="none" stroke="${c}" stroke-width="1.8"><circle cx="12" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></g>`,
+  arrow:c=>`<path d="M3 16 Q12 2 21 12" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/><path d="M14 12l7 0-2-6" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`
+};
+const DOODLE_KEYS=Object.keys(DOODLE_SET);
+const DOODLE_COLORS=["#e0492f","#36b8a8","#8a7bd8","#ff7a3d","#f5a3c7","#5cb874"];
+function doodle(key,size,c="#2a2622",style=""){ return `<svg class="doodle" width="${size}" height="${size}" viewBox="0 0 24 24" style="${style}">${DOODLE_SET[key](c)}</svg>`; }
+function hashStr(s){ let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+function cardDoodle(q){
+  const k=DOODLE_KEYS[hashStr(q.id)%DOODLE_KEYS.length];
+  const col=DOODLE_COLORS[hashStr(q.id+"c")%DOODLE_COLORS.length];
+  const rot=(hashStr(q.id)%26)-13;
+  return doodle(k,21,col,`position:absolute;top:10px;left:12px;transform:rotate(${rot}deg);opacity:.85`);
+}
+/* ---- customizable avatar sticker ---- */
+const AVATAR_COLORS=["#f5a3c7","#ffd23f","#36b8a8","#8a7bd8","#ff7a3d","#e0492f","#5cb874"];
+function getAvatar(){ if(!DB.avatar) DB.avatar={doodle:"sparkle",color:"#8a7bd8"}; return DB.avatar; }
+function renderAvatars(){
+  const a=getAvatar();
+  const btn=document.getElementById("avatarBtn");
+  if(btn) btn.innerHTML=doodle(a.doodle,22,a.color);
+  const sa=document.getElementById("statsAvatar");
+  if(sa){ sa.style.background=a.color; sa.innerHTML=doodle(a.doodle,23,"#fffdf8"); }
+}
+function openAvatarPicker(){
+  const a=getAvatar();
+  openSheet(`<h2>your sticker ✦</h2>
+    <div class="subtle" style="margin:-8px 0 16px">pick a doodle + color for your badge</div>
+    <div class="ap-grid">${DOODLE_KEYS.map(k=>`<button class="ap-cell ${k===a.doodle?'on':''}" onclick="setAvatar('doodle','${k}')" style="background:${a.color}22">${doodle(k,30,a.color)}</button>`).join("")}</div>
+    <div class="section-h" style="margin:18px 0 10px">color</div>
+    <div class="ap-colors">${AVATAR_COLORS.map(c=>`<button class="ap-swatch ${c===a.color?'on':''}" style="background:${c}" onclick="setAvatar('color','${c}')" aria-label="color"></button>`).join("")}</div>
+    <button class="btn block lg" style="margin-top:18px" onclick="closeSheet()">done</button>`);
+}
+function setAvatar(key,val){ getAvatar()[key]=val; save(); renderAvatars(); openAvatarPicker(); }
+
+/* ---- reactive mascot face ---- */
+function mascotFace(){
+  const bal=balance(), st=streak();
+  if(st>=3) return "★‿★";          // hyped / on a streak
+  if(bal>=300) return "◕▿◕";        // rich & thrilled
+  if(bal>0) return "◕‿◕";           // happy
+  return "◡‿◡";                     // calm / sleepy
+}
+
+const TAG_COLOR={outdoors:"#bfe6ff",mindful:"#ffe0a3",creative:"#ddd0ff",food:"#ffc9b0",social:"#ffd0e0",connection:"#ffd0e0",movement:"#c2f0d0",growth:"#cdeed3",courage:"#ffd23f",reflective:"#cfe6ff",fun:"#ffd9a3",playful:"#ffd9a3",free:"#e6e0cf",nostalgic:"#f0d9c2"};
+const TAG_DOODLE={outdoors:"sun",mindful:"spiral",creative:"sparkle",food:"flower",social:"heart",connection:"heart",movement:"arrow",growth:"flower",courage:"star",reflective:"squiggle",fun:"sparkle",playful:"star",free:"squiggle",nostalgic:"flower"};
+const TAG_INK={outdoors:"#36b8a8",mindful:"#ff7a3d",creative:"#8a7bd8",food:"#e0492f",social:"#f5a3c7",connection:"#f5a3c7",movement:"#5cb874",growth:"#5cb874",courage:"#ff7a3d",reflective:"#36b8a8",fun:"#ff7a3d",playful:"#8a7bd8",free:"#8a7bd8",nostalgic:"#e0492f"};
+function faceFor(q){ const t=(q.tags&&q.tags[0])||""; return {doodle:TAG_DOODLE[t]||"star", color:TAG_COLOR[t]||"#ffe0a3", dcolor:TAG_INK[t]||"#e0a44a"}; }
+function questCardHTML(q,opts={}){
+  const f = faceFor(q);
+  const modeTag = `<span class="tag mode-${q.mode}">${q.mode==="duo"?"👯 duo":"🧍 solo"}</span>`;
+  const tags = (q.tags||[]).slice(0,2).map(t=>`<span class="tag">${emojiForTag(t)} ${t}</span>`).join("");
+  const hero = q.proof_photo_url ? `<img class="proof-hero" src="${q.proof_photo_url}">` : "";
+  const badge = opts.showState ? `<span class="statebadge">${STATUS_LBL[q.status]}</span>` : "";
+  const comp = (q.companions&&q.companions.length) ? `<div class="companions-line">👯 with ${q.companions.map(c=>c.name).join(", ")}</div>` : "";
+  return `<div class="card quest-card" onclick="openDetail('${q.id}')">
+    ${doodle(f.doodle,22,f.dcolor,`position:absolute;top:12px;left:13px;transform:rotate(${(hashStr(q.id)%22)-11}deg)`)}${badge}${hero}
+    <div class="qc-row">
+      <div class="qc-body">
+        <div class="qc-title">${escapeHTML(q.title)}</div>
+        <div class="qc-meta">${modeTag}<span class="tag eff">💪 ${q.effort}</span><span class="tag eff">⏱ ${TIME_LBL[q.time_estimate]}</span>${tags}</div>
+        ${comp}
+      </div>
+      ${ptsBadge(q.points)}
+    </div>
+  </div>`;
+}
+function escapeHTML(s){ return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function truncate(s,n=30){ s=s||""; return s.length>n ? s.slice(0,n).trimEnd()+"…" : s; }
+
+/* active home filter state */
+let homeFilter = {effort:null,time:null,tag:null};
+
+/* ========================================================================
+   RENDER
+======================================================================== */
+function renderAll(){
+  if(activeScreen==="home")   renderHome();
+  if(activeScreen==="bank")   renderBank();
+  if(activeScreen==="board")  renderBoard();
+  if(activeScreen==="rewards")renderRewards();
+  if(activeScreen==="stats")  renderStats();
+}
+
+/* ---- HOME ---- */
+function nextReward(){
+  const avail = DB.rewards.filter(r=>r.status==="available").sort((a,b)=>a.cost_points-b.cost_points);
+  if(DB.trackedRewardId){ const t=avail.find(r=>r.id===DB.trackedRewardId); if(t)return t; }
+  const bal = balance();
+  return avail.find(r=>r.cost_points>bal) || avail[avail.length-1] || null;
+}
+function openTrackPicker(){
+  const bal=balance(); const cur=nextReward();
+  const avail=DB.rewards.filter(r=>r.status==="available").sort((a,b)=>a.cost_points-b.cost_points);
+  if(!avail.length){ closeSheet(); toast("add a reward first 🎁"); go("rewards"); return; }
+  openSheet(`
+    <h2>track a reward 🎯</h2>
+    <div class="subtle" style="margin:-8px 0 16px">pick which reward your home progress counts toward</div>
+    ${avail.map(r=>{
+      const pct=Math.min(100,Math.round(bal/r.cost_points*100)); const sel=cur&&cur.id===r.id;
+      return `<div class="track-row ${sel?'sel':''}" onclick="setTracked('${r.id}')">
+        <div class="reward-emoji">${r.emoji||"🎁"}</div>
+        <div class="reward-mid"><div class="reward-title">${escapeHTML(r.title)}</div>
+          <div class="reward-cost">${r.cost_points} pts · ${pct}%</div>
+          <div class="reward-mini-bar"><div class="reward-mini-fill" style="width:${pct}%"></div></div></div>
+        ${sel?`<span class="track-check">✓</span>`:""}</div>`;
+    }).join("")}
+    <button class="btn ghost block" style="margin-top:6px" onclick="closeSheet()">done</button>
+  `);
+}
+function setTracked(id){ DB.trackedRewardId=id; save(); closeSheet(); renderHome(); toast("now tracking 🎯"); }
+function renderHome(){
+  renderAvatars();
+  const bal = balance();
+  const nr = nextReward();
+  let prog = "";
+  if(nr){
+    const pct = Math.min(100, Math.round(bal/nr.cost_points*100));
+    const left = Math.max(0, nr.cost_points-bal);
+    prog = `<div class="progress-wrap">
+      <div class="progress-txt"><span class="prog-goal">${left>0?left+" pts to":"unlocked! 🎉"} <span class="reward-pill" onclick="openTrackPicker()"><span class="rp-name">${nr.emoji||"🎁"} ${escapeHTML(truncate(nr.title,28))}</span><span class="rp-caret"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></span></span><span>${pct}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  }
+  const hours=new Date().getHours();
+  const hi = hours<12?"morning":hours<18?"afternoon":"evening";
+  document.getElementById("hero").innerHTML = `
+    <div class="hero-wave"></div>
+    ${doodle("sparkle",26,"#fff",`position:absolute;top:14px;right:26px;opacity:.9;z-index:1`)}
+    ${doodle("star",20,"#fff",`position:absolute;top:64px;left:24px;opacity:.85;transform:rotate(-12deg);z-index:1`)}
+    ${doodle("squiggle",30,"#e0492f",`position:absolute;top:188px;right:30px;transform:rotate(8deg);z-index:2`)}
+    ${doodle("spiral",24,"#36b8a8",`position:absolute;top:206px;left:32px;transform:rotate(-6deg);z-index:2`)}
+    <div class="greet">good ${hi}, ames — what's the quest? ✿</div>
+    <div class="bal-blob">
+      <div class="face">${mascotFace()}</div>
+      <div class="bal">${bal}<small> pts</small></div>
+      <div class="bal-label">to spend</div>
+    </div>
+    ${prog}`;
+
+  // filters
+  const f = homeFilter;
+  const fchips = [];
+  ["low","medium","high"].forEach(e=>fchips.push(`<button class="chip ${f.effort===e?'on':''}" onclick="toggleHF('effort','${e}')">💪 ${e}</button>`));
+  Object.keys(TIME_LBL).forEach(t=>fchips.push(`<button class="chip ${f.time===t?'on':''}" onclick="toggleHF('time','${t}')">⏱ ${TIME_LBL[t]}</button>`));
+  ["solo","duo"].forEach(m=>fchips.push(`<button class="chip ${f.tag===m?'on':''}" onclick="toggleHF('tag','${m}')">${m==='duo'?'👯':'🧍'} ${m}</button>`));
+  document.getElementById("homeFilters").innerHTML = fchips.join("");
+
+  // next up
+  const nu = DB.quests.filter(q=>q.status==="next_up");
+  document.getElementById("nextUpList").innerHTML = nu.length
+    ? nu.map(q=>questCardHTML(q)).join("")
+    : emptyHTML("🌈","nothing queued yet","pull a quest from your idea bank","go to bank","go('bank')");
+}
+function toggleHF(k,v){ homeFilter[k]=homeFilter[k]===v?null:v; renderHome(); }
+
+function matchesHomeFilter(q){
+  const f=homeFilter;
+  if(f.effort && q.effort!==f.effort) return false;
+  if(f.time && q.time_estimate!==f.time) return false;
+  if(f.tag && q.mode!==f.tag) return false;
+  return true;
+}
+
+/* ---- SURPRISE ME ---- */
+function surpriseMe(){
+  const pool = DB.quests.filter(q=>(q.status==="idea"||q.status==="next_up") && matchesHomeFilter(q));
+  if(!pool.length){ toast("no quests match — loosen your filters!"); return; }
+  const dice = document.getElementById("dice");
+  dice.style.transition="transform .6s"; dice.style.transform="rotate(720deg) scale(1.4)";
+  setTimeout(()=>{ dice.style.transform=""; },650);
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  setTimeout(()=>openDetail(pick.id,true),350);
+}
+
+/* ---- IDEA BANK ---- */
+let bankTagFilter = null;
+let bankSort = {by:null, dir:"desc"};   // by: null|points|effort|time
+const SORT_KEY = {points:q=>q.points, effort:q=>EFFORT_W[q.effort], time:q=>TIME_W[q.time_estimate]};
+function renderBank(){
+  const q = (document.getElementById("searchInput").value||"").toLowerCase();
+  let list = DB.quests.filter(x=>x.status!=="completed");
+  if(bankTagFilter==="solo"||bankTagFilter==="duo") list=list.filter(x=>x.mode===bankTagFilter);
+  else if(bankTagFilter) list=list.filter(x=>(x.tags||[]).includes(bankTagFilter));
+  if(q) list=list.filter(x=>x.title.toLowerCase().includes(q)||(x.tags||[]).some(t=>t.includes(q)));
+  if(bankSort.by){ const k=SORT_KEY[bankSort.by]; list=[...list].sort((a,b)=>bankSort.dir==="desc"?k(b)-k(a):k(a)-k(b)); }
+  document.getElementById("bankCount").textContent = `${DB.quests.filter(x=>x.status!=="completed").length} quests`;
+  document.getElementById("sortBtn").classList.toggle("on", !!bankSort.by);
+
+  const usedTags = [...new Set(DB.quests.flatMap(x=>x.tags||[]))].sort();
+  const chips = [`<button class="chip ${!bankTagFilter?'on':''}" onclick="setBankFilter(null)">all</button>`,
+    `<button class="chip ${bankTagFilter==='solo'?'on':''}" onclick="setBankFilter('solo')">🧍 solo</button>`,
+    `<button class="chip ${bankTagFilter==='duo'?'on':''}" onclick="setBankFilter('duo')">👯 duo</button>`,
+    ...usedTags.map(t=>`<button class="chip ${bankTagFilter===t?'on':''}" onclick="setBankFilter('${t}')">${emojiForTag(t)} ${t}</button>`)];
+  document.getElementById("bankFilters").innerHTML = chips.join("");
+
+  document.getElementById("bankList").innerHTML = list.length
+    ? list.map(x=>questCardHTML(x,{showState:x.status!=="idea"})).join("")
+    : emptyHTML("🔍","no matches","try another tag or search","clear","setBankFilter(null)");
+}
+function setBankFilter(t){ bankTagFilter=t; const s=document.getElementById("searchInput"); if(t===null)s.value=""; renderBank(); }
+function openSortPicker(){
+  const opts=[{by:null,label:"recommended",emoji:"✨"},{by:"points",label:"points",emoji:"⭐"},{by:"effort",label:"effort",emoji:"💪"},{by:"time",label:"time",emoji:"⏱️"}];
+  openSheet(`<h2>sort quests ↕</h2>
+    <div class="subtle" style="margin:-8px 0 16px">tap the active one again to flip direction</div>
+    ${opts.map(o=>{
+      const sel=bankSort.by===o.by;
+      const dir = bankSort.dir==="desc"?"high → low":"low → high";
+      return `<div class="track-row ${sel?'sel':''}" onclick="setSort(${o.by===null?'null':`'${o.by}'`})">
+        <div class="reward-emoji">${o.emoji}</div>
+        <div class="reward-mid"><div class="reward-title">${o.label}</div>
+          ${sel&&o.by?`<div class="reward-cost">${dir}</div>`:""}</div>
+        ${sel?`<span class="track-check">${o.by?(bankSort.dir==="desc"?"↓":"↑"):"✓"}</span>`:""}</div>`;
+    }).join("")}
+    <button class="btn ghost block" style="margin-top:6px" onclick="closeSheet()">done</button>`);
+}
+function setSort(by){
+  if(bankSort.by===by && by!==null) bankSort.dir = bankSort.dir==="desc"?"asc":"desc";
+  else { bankSort.by=by; bankSort.dir="desc"; }
+  openSortPicker(); renderBank();
+}
+
+/* ---- BOARD ---- */
+let boardTab = "next_up";
+function renderBoard(){
+  const tabs=[["next_up","🔜 next up"],["in_progress","⚡ in progress"],["completed","✅ done"]];
+  document.getElementById("boardTabs").innerHTML = tabs.map(([s,l])=>{
+    const n=DB.quests.filter(q=>q.status===s).length;
+    return `<button class="chip ${boardTab===s?'on':''}" onclick="setBoardTab('${s}')">${l} ${n}</button>`;
+  }).join("");
+  const list = DB.quests.filter(q=>q.status===boardTab).sort((a,b)=>(b.completed_at||b.started_at||b.updated_at)-(a.completed_at||a.started_at||a.updated_at));
+  const empties={next_up:["🔜","nothing queued","commit some quests from the bank"],in_progress:["⚡","nothing in progress","start a quest from next up"],completed:["✅","no quests done yet","go do something fun!"]};
+  document.getElementById("boardList").innerHTML = list.length
+    ? list.map(q=>questCardHTML(q)).join("")
+    : emptyHTML(empties[boardTab][0],empties[boardTab][1],empties[boardTab][2],"open bank","go('bank')");
+}
+function setBoardTab(t){ boardTab=t; renderBoard(); }
+
+/* ---- REWARDS ---- */
+function renderRewards(){
+  const bal=balance();
+  document.getElementById("rewardHero").innerHTML=`
+    <div class="hero-wave"></div>
+    ${doodle("sparkle",24,"#fff",`position:absolute;top:10px;right:24px;opacity:.9;z-index:1`)}
+    ${doodle("star",18,"#fff",`position:absolute;top:54px;left:22px;opacity:.85;transform:rotate(-12deg);z-index:1`)}
+    <div class="bal-blob">
+      <div class="face">${mascotFace()}</div>
+      <div class="bal">${bal}<small> pts</small></div>
+      <div class="bal-label">to spend</div>
+    </div>`;
+  const avail=DB.rewards.filter(r=>r.status==="available").sort((a,b)=>a.cost_points-b.cost_points);
+  document.getElementById("rewardList").innerHTML = avail.length ? avail.map(r=>{
+    const can=bal>=r.cost_points; const pct=Math.min(100,Math.round(bal/r.cost_points*100));
+    return `<div class="card reward-card ${can?'redeemable':''}">
+      <div class="reward-emoji">${r.emoji||"🎁"}</div>
+      <div class="reward-mid">
+        <div class="reward-title">${escapeHTML(r.title)}</div>
+        <div class="reward-cost">${r.cost_points} pts ${can?'· ready!':'· '+(r.cost_points-bal)+' to go'}</div>
+        <div class="reward-mini-bar"><div class="reward-mini-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${can?`<button class="btn green" style="padding:10px 14px" onclick="redeem('${r.id}')">redeem</button>`:`<button class="btn ghost" style="padding:10px 14px" onclick="editReward('${r.id}')">edit</button>`}
+      </div>
+    </div>`;
+  }).join("") : emptyHTML("🎁","no rewards yet","define something worth working toward","add reward","openReward()");
+
+  const done=DB.rewards.filter(r=>r.status==="redeemed").sort((a,b)=>b.redeemed_at-a.redeemed_at);
+  document.getElementById("redeemHistory").innerHTML = done.length ? done.map(r=>
+    `<div class="card reward-card" style="opacity:.7">
+      <div class="reward-emoji">${r.emoji||"🎁"}</div>
+      <div class="reward-mid"><div class="reward-title">${escapeHTML(r.title)}</div>
+      <div class="reward-cost">−${r.cost_points} pts · ${timeAgo(r.redeemed_at)}</div></div>
+      <span class="tag mode-solo">claimed ✓</span>
+    </div>`).join("") : `<div class="subtle" style="text-align:center;padding:10px">nothing redeemed yet — soon 👀</div>`;
+}
+
+/* ---- STATS ---- */
+function renderStats(){
+  renderAvatars();
+  const done=DB.quests.filter(q=>q.status==="completed");
+  const grid=[[balance(),"available pts"],[lifetimeEarned(),"lifetime pts"],[done.length,"quests done"],[streak()+"🔥","day streak"]];
+  document.getElementById("statGrid").innerHTML=grid.map(([n,l])=>`<div class="stat-box"><div class="stat-num">${n}</div><div class="stat-lbl">${l}</div></div>`).join("");
+
+  // tag breakdown of completed
+  const counts={};
+  done.forEach(q=>(q.tags||[]).forEach(t=>counts[t]=(counts[t]||0)+1));
+  const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const max=entries.length?entries[0][1]:1;
+  document.getElementById("tagBreakdown").innerHTML = entries.length ? entries.map(([t,c])=>
+    `<div class="tagrow"><div class="tn">${emojiForTag(t)} ${t}</div><div class="tb"><div class="tf" style="width:${c/max*100}%"></div></div><div class="tc">${c}</div></div>`
+  ).join("") : `<div class="subtle" style="padding:2px 0">complete quests to see your patterns 🌱</div>`;
+
+  // gallery
+  const photos=done.filter(q=>q.proof_photo_url);
+  const cells=done.map(q=> q.proof_photo_url
+    ? `<img src="${q.proof_photo_url}" onclick="openDetail('${q.id}')">`
+    : `<div class="gph" onclick="openDetail('${q.id}')" title="${escapeHTML(q.title)}">🙈</div>`);
+  document.getElementById("proofGallery").innerHTML = cells.length ? cells.join("") :
+    `<div class="subtle" style="grid-column:1/-1;padding:2px 0">your memory wall fills as you complete quests 📸</div>`;
+
+  // ledger
+  const led=[...DB.ledger].reverse().slice(0,20);
+  const reasonLbl={quest_completed:"quest done",reward_redeemed:"reward redeemed",manual_adjust:"adjustment"};
+  document.getElementById("ledgerList").innerHTML = led.length ? led.map(l=>
+    `<div class="ledger-row"><span>${reasonLbl[l.reason]} · ${timeAgo(l.created_at)}</span><span class="lr-r ${l.delta>0?'pos':'neg'}">${l.delta>0?'+':''}${l.delta}</span></div>`
+  ).join("") : `<div class="subtle" style="padding:2px 0">no activity yet</div>`;
+}
+function streak(){
+  const days=[...new Set(DB.quests.filter(q=>q.completed_at).map(q=>new Date(q.completed_at).toDateString()))]
+    .map(d=>new Date(d).getTime()).sort((a,b)=>b-a);
+  if(!days.length)return 0;
+  let s=0; let cur=new Date(); cur.setHours(0,0,0,0);
+  const today=cur.getTime(); const dayMs=86400000;
+  if(days[0]<today-dayMs) return 0; // last completion older than yesterday
+  let expect= days[0]===today?today:today-dayMs;
+  for(const d of days){ if(d===expect){s++; expect-=dayMs;} else if(d<expect){break;} }
+  return s;
+}
+
+function emptyHTML(emoji,title,sub,btn,action){
+  return `<div class="empty"><span class="e-emoji">${emoji}</span><div class="e-title">${title}</div>
+    ${doodle("squiggle",46,"#d8b94a",`margin:4px auto;display:block`)}
+    <div>${sub}</div>
+    <div style="margin-top:14px"><button class="btn" onclick="${action}">${btn}</button></div></div>`;
+}
+
+/* ========================================================================
+   SHEETS — detail / create / edit / document-it / reward
+======================================================================== */
+const scrim=document.getElementById("scrim"), sheet=document.getElementById("sheet");
+function openSheet(html){ sheet.innerHTML=`<div class="grab"></div><button class="sheet-close" aria-label="close" onclick="closeSheet()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`+html; scrim.classList.add("open"); document.body.style.overflow="hidden"; sheet.scrollTop=0; }
+function closeSheet(){ scrim.classList.remove("open"); document.body.style.overflow=""; }
+
+/* ---- QUEST DETAIL ---- */
+function openDetail(id, fromSurprise){
+  const q=questById(id); if(!q)return;
+  const tags=(q.tags||[]).map(t=>`<span class="tag">${emojiForTag(t)} ${t}</span>`).join("");
+  const comp=(q.companions&&q.companions.length)?`<div class="companions-line">👯 with ${q.companions.map(c=>c.name).join(", ")}</div>`:"";
+  const hero=q.proof_photo_url?`<img class="proof-hero" src="${q.proof_photo_url}" style="height:220px">`:"";
+  let actions="";
+  if(q.status==="idea") actions=`<button class="btn green block lg" onclick="setStatus('${id}','next_up')">＋ add to next up</button>`;
+  else if(q.status==="next_up") actions=`<button class="btn block lg" onclick="setStatus('${id}','in_progress')">⚡ start this quest</button><button class="btn ghost block" onclick="setStatus('${id}','idea')">↩︎ back to bank</button>`;
+  else if(q.status==="in_progress") actions=`<button class="btn green block lg" onclick="openDocument('${id}')">📸 complete it</button><button class="btn ghost block" onclick="setStatus('${id}','next_up')">↩︎ pause</button>`;
+  else if(q.status==="completed") actions=`<button class="btn ghost block" onclick="uncomplete('${id}')">↩︎ un-complete</button>`;
+
+  openSheet(`
+    ${fromSurprise?`<div style="text-align:center;font-weight:800;color:var(--lilac);margin-bottom:6px">🎲 your surprise quest!</div>`:""}
+    ${hero}
+    <div class="qc-top" style="padding-right:46px"><h2 style="margin:0">${escapeHTML(q.title)}</h2>${ptsBadge(q.points,"font-size:16px")}</div>
+    <div class="qc-meta" style="margin-top:4px">
+      <span class="tag mode-${q.mode}">${q.mode==="duo"?"👯 duo":"🧍 solo"}</span>
+      <span class="tag eff">💪 ${q.effort}</span><span class="tag eff">⏱ ${TIME_LBL[q.time_estimate]}</span>
+      ${q.location_tag?`<span class="tag">📍 ${escapeHTML(q.location_tag)}</span>`:""}${tags}
+    </div>${comp}
+    ${q.description?`<div class="desc">${escapeHTML(q.description)}</div>`:""}
+    ${q.status==="completed"?`<div class="subtle" style="margin-top:10px">${q.proof_skipped&&!q.proof_photo_url?"🙈 proof skipped":"📸 documented"} · ${timeAgo(q.completed_at)}</div>`:""}
+    <div class="divider"></div>
+    <div class="detail-actions">${actions}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" onclick="openQuest('${id}')">✏️ edit</button>
+      <button class="btn ghost" onclick="delQuest('${id}')">🗑️ delete</button>
+    </div>
+  `);
+}
+
+function setStatus(id,status){
+  const q=questById(id); if(!q)return;
+  q.status=status; q.updated_at=Date.now();
+  if(status==="in_progress"&&!q.started_at)q.started_at=Date.now();
+  if(status==="idea"){q.started_at=null;}
+  save(); closeSheet(); toast(status==="next_up"?"added to next up ✨":status==="in_progress"?"quest started ⚡":"moved");
+  renderAll();
+}
+
+/* ---- DOCUMENT IT (photo-proof completion) ---- */
+let pendingPhoto=null, pendingQuestId=null;
+function openDocument(id){
+  pendingPhoto=null; pendingQuestId=id;
+  const q=questById(id);
+  openSheet(`
+    <h2>document it 📸</h2>
+    <div class="subtle" style="margin:-8px 0 14px">snap proof you actually did it — it lands on your memory wall ✨</div>
+    <img id="docPreview">
+    <div class="doc-drop" id="docDrop" onclick="document.getElementById('filePick').click()">
+      <span class="di">📷</span><div style="font-weight:800">tap to add a photo</div>
+      <div class="subtle">camera or library</div>
+    </div>
+    <button class="btn green block lg" id="docConfirm" disabled style="margin-top:16px" onclick="confirmComplete()">✦ complete & bank ${q.points} pts</button>
+    <div class="skip-link" onclick="skipProof('${id}')">skip proof (anti-photo quest)</div>
+  `);
+}
+document.getElementById("filePick").addEventListener("change",function(e){
+  const file=e.target.files[0]; if(!file)return;
+  compressImage(file,(dataUrl)=>{
+    pendingPhoto=dataUrl;
+    const prev=document.getElementById("docPreview");
+    if(prev){prev.src=dataUrl;prev.style.display="block";}
+    const drop=document.getElementById("docDrop"); if(drop)drop.querySelector("div").textContent="✓ photo added — tap to change";
+    const c=document.getElementById("docConfirm"); if(c)c.disabled=false;
+  });
+  e.target.value="";
+});
+function compressImage(file,cb){
+  const img=new Image(); const reader=new FileReader();
+  reader.onload=e=>{ img.onload=()=>{
+    const max=1000; let{width:w,height:h}=img;
+    if(w>h&&w>max){h=h*max/w;w=max;} else if(h>max){w=w*max/h;h=max;}
+    const c=document.createElement("canvas");c.width=w;c.height=h;
+    c.getContext("2d").drawImage(img,0,0,w,h);
+    cb(c.toDataURL("image/jpeg",0.78));
+  }; img.src=e.target.result; };
+  reader.readAsDataURL(file);
+}
+function confirmComplete(){
+  const q=questById(pendingQuestId); if(!q||!pendingPhoto)return;
+  q.proof_photo_url=pendingPhoto; q.proof_skipped=false;
+  finalizeComplete(q);
+}
+function skipProof(id){
+  if(!confirm("Skip proof? Best for anonymous/private quests where a photo defeats the purpose."))return;
+  const q=questById(id); q.proof_skipped=true; q.proof_photo_url=null; finalizeComplete(q);
+}
+function finalizeComplete(q){
+  q.status="completed"; q.completed_at=Date.now(); q.updated_at=Date.now();
+  addLedger(q.points,"quest_completed",q.id);
+  save(); closeSheet();
+  pointsPop(q.points); confetti();
+  pendingPhoto=null; pendingQuestId=null;
+  setTimeout(renderAll,100);
+  setTimeout(celebrateMascot,1550); // bounce the mascot just as the points-pop clears
+}
+function celebrateMascot(){
+  const b=document.querySelector(".bal-blob");
+  if(!b) return;                       // only when home is the visible screen
+  b.classList.remove("celebrate"); void b.offsetWidth; b.classList.add("celebrate");
+  b.addEventListener("animationend",()=>b.classList.remove("celebrate"),{once:true});
+}
+function uncomplete(id){
+  if(!confirm("Un-complete this quest? Your banked points will be reversed."))return;
+  const q=questById(id);
+  addLedger(-q.points,"manual_adjust",q.id); // compensating row, never mutate history
+  q.status="in_progress"; q.completed_at=null; q.updated_at=Date.now();
+  save(); closeSheet(); toast("reverted · −"+q.points+" pts"); renderAll();
+}
+
+/* ---- CREATE / EDIT QUEST ---- */
+function openQuest(editId){
+  const q=editId?questById(editId):null;
+  const cur=q||{title:"",description:"",mode:"solo",effort:"low",time_estimate:"under_30m",tags:[],location_tag:"",companions:[],points_overridden:false,points:calcPoints("low","under_30m")};
+  const tagBtns=ALL_TAGS.map(t=>`<button type="button" class="chip ${(cur.tags||[]).includes(t)?'on':''}" data-tag="${t}" onclick="this.classList.toggle('on')">${emojiForTag(t)} ${t}</button>`).join("");
+  openSheet(`
+    <h2>${q?"edit quest":"new quest ✦"}</h2>
+    <div class="field"><label>what's the quest?</label><textarea id="fTitle" placeholder="e.g. eat dinner solo with no phone">${escapeHTML(cur.title)}</textarea></div>
+    <div class="field"><label>mode</label><div class="seg" id="fMode">
+      <button type="button" data-v="solo" class="${cur.mode==='solo'?'on':''}">🧍 solo</button>
+      <button type="button" data-v="duo" class="${cur.mode==='duo'?'on':''}">👯 do it with someone</button></div></div>
+    <div class="field" id="compField" style="display:${cur.mode==='duo'?'block':'none'}"><label>who with? (optional)</label>
+      <input type="text" id="fComp" placeholder="name(s), comma separated" value="${cur.companions?cur.companions.map(c=>c.name).join(', '):''}"></div>
+    <div class="field"><label>effort</label><div class="seg" id="fEffort">
+      ${["low","medium","high"].map(e=>`<button type="button" data-v="${e}" class="${cur.effort===e?'on':''}">💪 ${e}</button>`).join("")}</div></div>
+    <div class="field"><label>time it takes</label><div class="seg" id="fTime">
+      ${Object.keys(TIME_LBL).map(t=>`<button type="button" data-v="${t}" class="${cur.time_estimate===t?'on':''}">${TIME_LBL[t]}</button>`).join("")}</div></div>
+    <div class="pts-preview"><div><div class="subtle">auto points (effort × time)</div><div class="big" id="ptsPreview">${cur.points} pts</div></div>
+      <label class="toggle"><input type="checkbox" id="fOverride" ${cur.points_overridden?'checked':''} onchange="document.getElementById('fOverInput').style.display=this.checked?'block':'none';recalcPts()"> override</label></div>
+    <div class="field" id="fOverInput" style="display:${cur.points_overridden?'block':'none'}"><label>custom points</label><input type="number" id="fPoints" value="${cur.points}"></div>
+    <div class="field"><label>tags</label><div class="chips" style="flex-wrap:wrap" id="fTags">${tagBtns}</div></div>
+    <div class="field"><label>place (optional, text only)</label><input type="text" id="fLoc" placeholder="e.g. Mission" value="${escapeHTML(cur.location_tag||'')}"></div>
+    <div class="field"><label>notes (optional)</label><textarea id="fDesc" placeholder="how-to / why / details">${escapeHTML(cur.description||"")}</textarea></div>
+    <button class="btn block lg" onclick="saveQuest('${editId||''}')">${q?"save changes":"add to idea bank"}</button>
+  `);
+  // wire segmented controls
+  wireSeg("fMode",v=>{document.getElementById("compField").style.display=v==='duo'?'block':'none';});
+  wireSeg("fEffort",recalcPts); wireSeg("fTime",recalcPts);
+}
+function wireSeg(id,after){
+  const el=document.getElementById(id); if(!el)return;
+  el.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    el.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); after&&after(b.dataset.v);
+  });
+}
+function segVal(id){ const b=document.querySelector("#"+id+" button.on"); return b?b.dataset.v:null; }
+function recalcPts(){
+  if(document.getElementById("fOverride").checked)return;
+  const p=calcPoints(segVal("fEffort"),segVal("fTime"));
+  document.getElementById("ptsPreview").textContent=p+" pts";
+  const pi=document.getElementById("fPoints"); if(pi)pi.value=p;
+}
+function saveQuest(editId){
+  const title=document.getElementById("fTitle").value.trim();
+  if(!title){toast("give your quest a title!");return;}
+  const mode=segVal("fMode"), effort=segVal("fEffort"), time=segVal("fTime");
+  const override=document.getElementById("fOverride").checked;
+  const points=override?parseInt(document.getElementById("fPoints").value)||calcPoints(effort,time):calcPoints(effort,time);
+  const tags=[...document.querySelectorAll("#fTags button.on")].map(b=>b.dataset.tag);
+  const compRaw=document.getElementById("fComp").value.trim();
+  const companions=mode==="duo"&&compRaw?compRaw.split(",").map(n=>({name:n.trim(),user_id:null})).filter(c=>c.name):[];
+  const loc=document.getElementById("fLoc").value.trim()||null;
+  const desc=document.getElementById("fDesc").value.trim();
+  if(editId){
+    const q=questById(editId);
+    Object.assign(q,{title,mode,effort,time_estimate:time,points,points_overridden:override,tags,companions,location_tag:loc,description:desc,updated_at:Date.now()});
+    toast("quest updated ✏️");
+  }else{
+    DB.quests.unshift(mkQuest({title,mode,effort,time_estimate:time,points,points_overridden:override,tags,companions,location_tag:loc,description:desc,source:"self",status:"idea"}));
+    toast("added to idea bank 💡");
+  }
+  save(); closeSheet(); renderAll();
+}
+function delQuest(id){
+  const q=questById(id);
+  if(!confirm("Delete this quest? "+(q.status==="completed"?"Its banked points stay (already earned).":"")))return;
+  DB.quests=DB.quests.filter(x=>x.id!==id); // ledger ref kept (points already real)
+  save(); closeSheet(); toast("deleted"); renderAll();
+}
+
+/* ---- REWARDS ---- */
+function openReward(editId){
+  const r=editId?DB.rewards.find(x=>x.id===editId):null;
+  const cur=r||{title:"",cost_points:100,emoji:"🎁"};
+  const emojiBtns=REWARD_EMOJI.map(e=>`<button type="button" class="chip ${cur.emoji===e?'on':''}" data-e="${e}" onclick="this.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));this.classList.add('on')">${e}</button>`).join("");
+  openSheet(`
+    <h2>${r?"edit reward":"new reward 🎁"}</h2>
+    <div class="field"><label>pick an icon</label><div class="chips" id="rEmoji">${emojiBtns}</div></div>
+    <div class="field"><label>reward</label><input type="text" id="rTitle" placeholder="e.g. that jacket i want" value="${escapeHTML(cur.title)}"></div>
+    <div class="field"><label>point cost</label><input type="number" id="rCost" value="${cur.cost_points}"></div>
+    <button class="btn block lg" onclick="saveReward('${editId||''}')">${r?"save":"add reward"}</button>
+    ${r?`<button class="btn ghost block" style="margin-top:10px" onclick="delReward('${editId}')">🗑️ delete reward</button>`:""}
+  `);
+}
+function editReward(id){ openReward(id); }
+function saveReward(editId){
+  const title=document.getElementById("rTitle").value.trim();
+  const cost=parseInt(document.getElementById("rCost").value)||0;
+  const emojiBtn=document.querySelector("#rEmoji button.on");
+  const emoji=emojiBtn?emojiBtn.dataset.e:"🎁";
+  if(!title){toast("name your reward!");return;}
+  if(cost<=0){toast("set a point cost");return;}
+  if(editId){ Object.assign(DB.rewards.find(r=>r.id===editId),{title,cost_points:cost,emoji}); toast("reward updated"); }
+  else{ DB.rewards.push({id:uid(),user_id:USER_ID,title,cost_points:cost,emoji,status:"available",redeemed_at:null,created_at:Date.now()}); toast("reward added 🎁"); }
+  save(); closeSheet(); renderRewards();
+}
+function delReward(id){ if(!confirm("Delete this reward?"))return; DB.rewards=DB.rewards.filter(r=>r.id!==id); if(DB.trackedRewardId===id)DB.trackedRewardId=null; save(); closeSheet(); renderRewards(); }
+function redeem(id){
+  const r=DB.rewards.find(x=>x.id===id); const bal=balance();
+  if(bal<r.cost_points){toast("you're "+(r.cost_points-bal)+" pts short!");return;}
+  if(!confirm(`Redeem «${r.title}» for ${r.cost_points} pts? This spends your points.`))return;
+  r.status="redeemed"; r.redeemed_at=Date.now();
+  if(DB.trackedRewardId===id) DB.trackedRewardId=null;
+  addLedger(-r.cost_points,"reward_redeemed",r.id);
+  save(); pointsPop(-r.cost_points,"enjoy it 💅"); confetti(); setTimeout(renderRewards,100);
+}
+
+/* ========================================================================
+   FX
+======================================================================== */
+let toastT;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2200); }
+function pointsPop(n,sub){
+  const p=document.getElementById("pointsPop");
+  p.innerHTML=`<div style="position:relative;display:flex;align-items:center;justify-content:center">
+      ${doodle("star",40,"#e0492f",`position:absolute;left:-46px;top:-30px;transform:rotate(-18deg)`)}
+      ${doodle("sparkle",34,"#36b8a8",`position:absolute;right:-44px;top:-10px;transform:rotate(12deg)`)}
+      ${doodle("spiral",30,"#8a7bd8",`position:absolute;right:-30px;bottom:-26px`)}
+      <div class="pp-num">${n>0?'+':''}${n}</div>
+    </div>
+    <div class="pp-sub">${sub||"points banked! 🎉"}</div>`;
+  p.classList.add("show"); setTimeout(()=>p.classList.remove("show"),1500);
+}
+function confetti(){
+  const em=["✨","🎉","⭐","💫","🌟","💖","🥳"];
+  for(let i=0;i<26;i++){ const c=document.createElement("div"); c.className="confetti";
+    c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.left=Math.random()*100+"vw"; c.style.animationDuration=(1.4+Math.random()*1.4)+"s";
+    c.style.fontSize=(16+Math.random()*18)+"px"; document.body.appendChild(c);
+    setTimeout(()=>c.remove(),2900);
+  }
+}
+function resetAll(){ if(!confirm("Reset ALL data and reload the seed quests? This can't be undone."))return; localStorage.removeItem(KEY); DB=load(); toast("reset ✦"); go("home"); }
+
+/* ---- boot ---- */
+go("home");
+</script>
+</body>
+</html>
