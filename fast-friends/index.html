@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Same Brain">
+<meta name="theme-color" content="#fdf2e0">
+<meta name="description" content="A speed-jinx party game for 2-8 people and one phone. Say the same phrase as your partner before the buzzer.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Same Brain — speed jinx party game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Baloo+2:wght@600;700;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#f5a3c7; --gold:#ffd23f; --teal:#36b8a8; --lilac:#8a7bd8;
+  --green:#5cb874; --orange:#ff7a3d; --red:#e0492f; --blue:#8fc4ff;
+  --ink:#2a2622; --muted:#9a8f82;
+  --cream:#fdf2e0; --paper:#fffdf8;
+  --line:#2a2622;
+  --font-display:'Shrikhand','Baloo 2',Georgia,serif;
+  --font-head:'Baloo 2',system-ui,sans-serif;
+  --font-body:'Fredoka',system-ui,sans-serif;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:var(--font-body);color:var(--ink);background:var(--cream);
+  overscroll-behavior:none;-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;
+  padding:max(16px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));}
+.screen{display:none;flex:1;flex-direction:column;animation:fade .3s ease;}
+.screen.active{display:flex;}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ---------- shared bits ---------- */
+.btn{
+  font-family:var(--font-head);font-weight:800;font-size:19px;color:var(--ink);
+  background:var(--paper);border:3px solid var(--line);border-radius:18px;
+  padding:14px 20px;box-shadow:0 5px 0 var(--line);cursor:pointer;
+  transition:transform .12s var(--spring),box-shadow .12s ease;
+}
+.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--line);}
+.btn.primary{background:var(--gold);}
+.btn.huge{font-size:30px;padding:24px;border-radius:26px;border-width:4px;box-shadow:0 8px 0 var(--line);letter-spacing:.5px;}
+.btn.huge:active{transform:translateY(8px);box-shadow:0 0 0 var(--line);}
+.btn.ghost{background:transparent;box-shadow:none;border-style:dashed;font-size:16px;}
+.btn.ghost:active{transform:scale(.97);}
+.btn:disabled{opacity:.4;pointer-events:none;}
+.linkish{background:none;border:none;font-family:var(--font-body);font-weight:600;
+  font-size:15px;color:var(--muted);text-decoration:underline;cursor:pointer;padding:10px;}
+
+/* ---------- setup ---------- */
+.logo{text-align:center;margin:10px 0 4px;}
+.logo h1{font-family:var(--font-display);font-size:clamp(38px,12vw,54px);line-height:.95;
+  margin:0;color:var(--red);transform:rotate(-2deg);}
+.logo h1 em{display:block;color:var(--ink);font-style:normal;transform:rotate(3deg);}
+.tagline{text-align:center;font-weight:600;color:var(--muted);font-size:15px;margin:14px 0 22px;}
+.block{margin-bottom:22px;}
+.block > h2{font-family:var(--font-head);font-weight:800;font-size:14px;letter-spacing:1.2px;
+  text-transform:uppercase;color:var(--muted);margin:0 0 10px;}
+.plist{display:flex;flex-direction:column;gap:8px;}
+.prow{display:flex;align-items:center;gap:8px;}
+.prow .dot{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--line);flex:none;}
+.prow input{
+  flex:1;font-family:var(--font-body);font-weight:600;font-size:17px;color:var(--ink);
+  background:var(--paper);border:2.5px solid var(--line);border-radius:14px;padding:11px 14px;
+  min-width:0;user-select:text;-webkit-user-select:text;
+}
+.prow input:focus{outline:none;box-shadow:0 0 0 3px var(--gold);}
+.prow .x{width:40px;height:40px;flex:none;border:2.5px solid var(--line);border-radius:12px;
+  background:var(--paper);font-size:18px;font-weight:700;color:var(--muted);cursor:pointer;line-height:1;}
+.seg{display:flex;gap:8px;flex-wrap:wrap;}
+.seg button{
+  flex:1;min-width:88px;font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--ink);
+  background:var(--paper);border:2.5px solid var(--line);border-radius:14px;padding:12px 8px;cursor:pointer;
+  transition:transform .12s var(--spring);
+}
+.seg button[aria-pressed="true"]{background:var(--teal);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);}
+.seg button:active{transform:scale(.95);}
+.seg .sub{display:block;font-family:var(--font-body);font-weight:500;font-size:11px;color:var(--ink);opacity:.65;margin-top:2px;}
+.setup-foot{margin-top:auto;padding-top:18px;display:flex;flex-direction:column;gap:10px;}
+.rulesline{font-size:13.5px;line-height:1.55;color:var(--muted);text-align:center;font-weight:500;}
+
+/* ---------- play ---------- */
+.scoreboard{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px;}
+.chip{
+  display:flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--line);
+  border-radius:999px;padding:5px 11px 5px 8px;font-weight:600;font-size:13.5px;max-width:46%;
+}
+.chip.on{background:var(--gold);box-shadow:0 3px 0 var(--line);}
+.chip.out{opacity:.35;text-decoration:line-through;}
+.chip .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.chip .hearts{display:flex;gap:2.5px;flex:none;}
+.chip .h{width:9px;height:9px;border-radius:50%;background:var(--red);border:1.5px solid var(--line);}
+.chip .h.gone{background:transparent;opacity:.4;}
+.pairbar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  font-family:var(--font-head);font-weight:800;font-size:clamp(19px,5.5vw,25px);
+  margin-bottom:14px;text-align:center;
+}
+.pairbar .vs{color:var(--red);font-family:var(--font-display);font-size:.85em;transform:rotate(-6deg);}
+.pairbar span.p{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cardwrap{flex:1;display:flex;align-items:center;justify-content:center;padding:4px 0 14px;min-height:0;}
+.card{
+  width:100%;background:var(--paper);border:4px solid var(--line);border-radius:28px;
+  box-shadow:0 9px 0 var(--line);padding:34px 22px;min-height:clamp(230px,40dvh,330px);max-height:100%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  position:relative;
+}
+.card .tier{position:absolute;top:12px;left:0;right:0;text-align:center;font-family:var(--font-head);
+  font-weight:800;font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);}
+.card .prompt{font-family:var(--font-head);font-weight:800;line-height:1.22;
+  font-size:clamp(30px,9vw,46px);letter-spacing:-.4px;}
+.card .prompt .bl{color:var(--red);}
+.card.flip{animation:flip .32s var(--spring);}
+@keyframes flip{from{transform:scale(.9) rotate(-2deg);opacity:.2}to{transform:none;opacity:1}}
+.play-foot{display:flex;flex-direction:column;gap:6px;}
+.play-foot .btn.huge{background:var(--green);}
+.row-mini{display:flex;justify-content:space-between;align-items:center;}
+
+/* ---------- buzz overlay ---------- */
+#buzz{
+  position:fixed;inset:0;z-index:60;display:none;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:28px;
+  background:var(--red);color:var(--paper);animation:shake .5s ease;
+}
+#buzz.show{display:flex;}
+#buzz.flash{animation:shake .5s ease, flash .5s steps(1) 3;}
+@keyframes flash{0%,49%{background:var(--red)}50%,100%{background:#a33322}}
+@media (prefers-reduced-motion:reduce){
+  #buzz,#buzz.flash{animation:none!important;background:var(--red);}
+  .card.flip,.screen{animation:none!important;}
+}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,-3px)}80%{transform:translate(5px,4px)}}
+#buzz .boom{font-family:var(--font-display);font-size:clamp(50px,17vw,90px);line-height:.9;margin-bottom:12px;transform:rotate(-3deg);}
+#buzz .who{font-family:var(--font-head);font-weight:800;font-size:clamp(22px,6.5vw,30px);line-height:1.25;}
+#buzz .sub{font-weight:600;font-size:16px;opacity:.85;margin-top:14px;}
+#buzz .outs{font-family:var(--font-head);font-weight:800;font-size:18px;margin-top:20px;
+  background:var(--ink);border-radius:14px;padding:10px 16px;}
+#buzz .tap{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));font-weight:600;font-size:15px;opacity:.75;}
+
+/* ---------- game over ---------- */
+#over{align-items:center;justify-content:center;text-align:center;}
+#over .crown{font-size:64px;}
+#over .win{font-family:var(--font-display);font-size:clamp(34px,10vw,48px);color:var(--red);
+  line-height:1.05;margin:6px 0 4px;transform:rotate(-2deg);}
+#over .sub{font-weight:600;color:var(--muted);font-size:16px;margin-bottom:26px;}
+#over .btn{min-width:200px;}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:var(--paper);font-weight:600;font-size:14px;
+  padding:10px 16px;border-radius:999px;opacity:0;transition:.25s ease;z-index:70;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ SETUP ============ -->
+  <section class="screen active" id="setup">
+    <div class="logo"><h1>Same<em>Brain</em></h1></div>
+    <p class="tagline">say the exact same thing as your partner.<br>before the buzzer. good luck.</p>
+
+    <div class="block">
+      <h2>Players</h2>
+      <div class="plist" id="plist"></div>
+      <button class="btn ghost" id="addPlayer" style="margin-top:10px;width:100%">+ add player</button>
+    </div>
+
+    <div class="block">
+      <h2>Lives each</h2>
+      <div class="seg" id="livesSeg">
+        <button data-lives="2" aria-pressed="false">2<span class="sub">brutal</span></button>
+        <button data-lives="3" aria-pressed="true">3<span class="sub">normal</span></button>
+        <button data-lives="4" aria-pressed="false">4<span class="sub">long game</span></button>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Deck</h2>
+      <div class="seg" id="tierSeg">
+        <button data-tier="warmup" aria-pressed="true">Warm-up<span class="sub">easy match</span></button>
+        <button data-tier="classic" aria-pressed="true">Classic<span class="sub">the good stuff</span></button>
+        <button data-tier="melt" aria-pressed="false">Brain-melt<span class="sub">wide open</span></button>
+      </div>
+    </div>
+
+    <div class="setup-foot">
+      <button class="btn" id="testBuzz">🔊 test the buzzer</button>
+      <p class="rulesline">
+        one phone, face-up on the table. the pair on screen counts <b>3&hairsp;·&hairsp;2&hairsp;·&hairsp;1</b> and shouts
+        the full phrase out loud. same words = tap <b>MATCH</b> and the card + partner change.
+        a hidden timer buzzes somewhere between 20 and 75 seconds — whoever is up when it blows loses a life.
+      </p>
+      <button class="btn primary huge" id="startBtn">START</button>
+    </div>
+  </section>
+
+  <!-- ============ PLAY ============ -->
+  <section class="screen" id="play">
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="rulesline" id="modeline" style="margin:-4px 0 10px"></div>
+    <div class="pairbar" id="pairbar"></div>
+    <div class="cardwrap"><div class="card" id="card">
+      <div class="tier" id="cardTier"></div>
+      <div class="prompt" id="prompt"></div>
+    </div></div>
+    <div class="play-foot">
+      <button class="btn huge" id="matchBtn">MATCH!</button>
+      <div class="row-mini">
+        <button class="linkish" id="swapBtn">different card</button>
+        <button class="linkish" id="quitBtn">end game</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ GAME OVER ============ -->
+  <section class="screen" id="over">
+    <div class="crown">👑</div>
+    <div class="win" id="winName"></div>
+    <div class="sub" id="winSub"></div>
+    <button class="btn primary huge" id="againBtn">PLAY AGAIN</button>
+    <button class="linkish" id="newSetupBtn">change players</button>
+  </section>
+</div>
+
+<div id="buzz">
+  <div class="boom">BUZZ!</div>
+  <div class="who" id="buzzWho"></div>
+  <div class="sub" id="buzzSub">timer's up — you both lose a life</div>
+  <div class="outs" id="buzzOuts" hidden></div>
+  <div class="tap">tap anywhere to keep going</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   SAME BRAIN — speed-jinx party game, one shared device.
+   No build step, no backend, no dependencies. Ships as one file.
+   ============================================================ */
+
+/* ---------- the deck ----------
+   Original prompts. Each is a phrase with one blank; both players
+   say the WHOLE phrase out loud and have to land on the same words.
+   Tiers are convergence difficulty, not spiciness.                */
+const DECK = {
+  warmup: [
+    "A glass of ___","Peanut butter and ___","Salt and ___","A ___ sandwich","A pair of ___",
+    "Brush your ___","A bowl of ___","Tie your ___","A slice of ___","Wash your ___",
+    "Once upon a ___","Happy ___!","A teddy ___","Rock, paper, ___","A deck of ___",
+    "A loaf of ___","A cup of ___","Macaroni and ___","A ___ of shoes","Fish and ___",
+    "Bacon and ___","A chocolate ___","A birthday ___","The tooth ___","A shooting ___",
+    "A rubber ___","A traffic ___","A ___ of water","Cats and ___","Thunder and ___",
+    "A washing ___","A piece of ___","The Great Wall of ___","A ___ brush","Ice cream ___",
+    "A ___ of bees","Trick or ___","A ___ of socks","Knife and ___","A ___ ladder",
+    "A guinea ___","Grilled ___","A ___ nap","Bread and ___","A ___ of paper",
+    "The Statue of ___","A ___ house","Hot ___","A ___ hat","A ___ of coffee",
+    "A ___ door","Wait your ___","A ___ of gum","Milk and ___","A ___ pool",
+    "The alphabet ___","A ___ truck","Left and ___","A ___ of scissors","Salt, pepper, and ___",
+    "A ___ balloon","Under the ___","A ___ tooth","Break a ___","A ___ of keys",
+    "Sweet and ___","A ___ button","The ___ of the road","A ___ blanket","A ___ of stairs",
+    "Black and ___","A ___ candle","A ___ of cereal","Shoes and ___","A ___ mirror"
+  ],
+  classic: [
+    "A ___ you would never eat","The most annoying ___","A ___ nobody needs","An overrated ___",
+    "A ___ that smells bad","The scariest ___","A ___ your grandma owns","A ___ in the junk drawer",
+    "An extremely loud ___","A ___ that is always broken","A suspicious ___","A ___ made of glass",
+    "The world's smallest ___","A ___ for a desert island","An illegal ___","A ___ that costs too much",
+    "A ___ you cannot share","The last ___ you touched","A ___ in your pocket","A haunted ___",
+    "A ___ that is secretly a scam","An unnecessary ___","A ___ that ruins a first date",
+    "A wildly overpriced ___","A ___ you would steal","A questionable ___","A ___ that belongs in a museum",
+    "A ___ you would never Google","An emergency ___","A ___ that is better cold","A ___ that should not exist",
+    "The ugliest ___","A ___ you hide from guests","A dangerous ___","A ___ that is worse in the dark",
+    "An expensive ___","A ___ that always goes missing","A ___ that needs a warning label","The slowest ___",
+    "A ___ you would bring to a fight","A sticky ___","A ___ your boss should not see",
+    "A ___ that is fine until it is not","A ___ nobody admits to owning","A cursed ___",
+    "A ___ that is harder than it looks","An unforgivable ___","A ___ you would regret buying",
+    "The loudest ___","A ___ that ruins a road trip","A forbidden ___","A ___ left in the fridge too long",
+    "A ___ that only works sometimes","A ___ you would never lend out","An embarrassing ___",
+    "A ___ that is a red flag","A ___ you cannot explain to a child","The most useless ___",
+    "A ___ that is always sold out","A tiny ___","A ___ that makes you nervous",
+    "A ___ you would fake being sick for","A ___ that ruins a photo","An unstoppable ___",
+    "A ___ the neighbors complain about","A ___ that is too big","A ___ you would never wear twice",
+    "A mysterious ___","A ___ that beeps","A ___ that would win a fight","An underrated ___",
+    "A ___ that should be free","A ___ nobody reads","A ___ that is fine in theory",
+    "A ___ you cannot unsee","A ___ that would survive the apocalypse","A ___ that lies",
+    "A ___ you would never trust","An impossible ___","A ___ you would hide a key in",
+    "A ___ made entirely of cheese","A ___ that is out of style","A ___ worth waiting in line for",
+    "A ___ that is heavier than it looks","A ___ you would never microwave"
+  ],
+  melt: [
+    "A reason to ___","The last thing you would ___","A terrible way to ___",
+    "Something you would do for a million dollars: ___","A good excuse to ___","The wrong time to ___",
+    "A skill nobody needs: ___","The secret to ___","A bad reason to ___",
+    "Something you should never do twice: ___","A lie about ___","The opposite of ___",
+    "Something invented by accident: ___","A holiday for ___","A crime involving ___",
+    "A movie about ___","A superpower nobody wants: ___","A rule that should exist: ___",
+    "A job that should not exist: ___","A smell that means ___","An award for ___",
+    "A sound that means ___","A club for people who ___","A warning sign that says ___",
+    "The final boss of ___","A song about ___","An app that ___","A bad tattoo of ___",
+    "A national anthem about ___","A museum of ___","A subscription service for ___",
+    "A sport played with ___","A phobia of ___","A tax on ___","A cult based on ___",
+    "A cereal shaped like ___","A robot that ___","A university degree in ___","A ghost that ___",
+    "A support group for ___","An emoji for ___","A conspiracy theory about ___",
+    "A vending machine that sells ___","A law against ___","A holiday where you ___",
+    "A restaurant that only serves ___","A pet that ___","A band called The ___",
+    "A perfume that smells like ___","A children's book about ___","A theme park ride called ___",
+    "A vitamin for ___","A documentary about ___","A cocktail named ___","A charity for ___",
+    "A machine that ruins ___"
+  ]
+};
+const TIER_LABEL = {warmup:"Warm-up", classic:"Classic", melt:"Brain-melt"};
+
+/* ---------- state ---------- */
+const S = {
+  names: ["Player 1","Player 2","Player 3","Player 4"],
+  lives: 3,
+  tiers: {warmup:true, classic:true, melt:false},
+  players: [],      // {name, lives, alive}
+  order: [],        // indices of living players, rotation order
+  pairAt: 0,        // index into order; pair is order[pairAt] + order[pairAt+1]
+  pile: [],         // shuffled prompt objects, popped as we go
+  current: null,
+  running: false,
+  lastKnocked: [],
+  coop: false,                 // 2 players = co-op survival, see startGame()
+  team: {lives:0, matches:0}
+};
+const DOT_COLORS = ["var(--pink)","var(--teal)","var(--gold)","var(--lilac)","var(--green)","var(--orange)","var(--blue)","var(--red)"];
+const $ = s => document.querySelector(s);
+
+/* ---------- audio: unlocked on first gesture, buzz scheduled ahead ---------- */
+let AC = null;
+function ac(){
+  if(!AC){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if(!Ctx) return null;
+    AC = new Ctx();
+  }
+  if(AC.state === "suspended") AC.resume();
+  return AC;
+}
+function unlockAudio(){
+  const a = ac(); if(!a) return;
+  // silent blip: iOS will not play anything later without this gesture-time nudge
+  const b = a.createBuffer(1,1,22050), src = a.createBufferSource();
+  src.buffer = b; src.connect(a.destination); src.start(0);
+}
+/* Schedules the alarm on the audio clock so it still fires if JS timers get
+   throttled. Returns the nodes so an early exit can cancel them. */
+function scheduleBuzz(at){
+  const a = ac(); if(!a) return [];
+  const nodes = [];
+  for(let i=0;i<7;i++){
+    const t = at + i*0.16;
+    const osc = a.createOscillator(), g = a.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(i%2 ? 300 : 470, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t+0.012);
+    g.gain.setValueAtTime(0.5, t+0.11);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+0.145);
+    osc.connect(g); g.connect(a.destination);
+    osc.start(t); osc.stop(t+0.16);
+    nodes.push(osc);
+  }
+  return nodes;
+}
+function blip(freq, dur){
+  const a = ac(); if(!a) return;
+  const t = a.currentTime, osc = a.createOscillator(), g = a.createGain();
+  osc.type = "triangle"; osc.frequency.setValueAtTime(freq, t);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(0.28,t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  osc.connect(g); g.connect(a.destination); osc.start(t); osc.stop(t+dur+0.02);
+}
+function buzzNow(){ scheduleBuzz(ac() ? ac().currentTime + 0.02 : 0); }
+function haptic(pattern){ if(navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} }
+
+/* ---------- the hidden timer ----------
+   Wall-clock, not tick-counting: a backgrounded tab throttles setInterval
+   but Date.now() never lies. Three independent triggers, first one wins. */
+const T = {endsAt:0, nodes:[], to:null, raf:0, fired:false};
+function startTimer(){
+  clearTimer();
+  const alive = S.order.length;
+  const dur = alive <= 2 ? 75000 : 20000 + Math.random()*55000;  // matches the physical timer's 2p vs 3p+ modes
+  T.endsAt = Date.now() + dur;
+  T.fired = false;
+  const a = ac();
+  if(a) T.nodes = scheduleBuzz(a.currentTime + dur/1000);
+  T.to = setTimeout(fireBuzz, dur);
+  const watch = () => {
+    if(T.fired || !S.running) return;
+    if(Date.now() >= T.endsAt){ fireBuzz(); return; }
+    T.raf = requestAnimationFrame(watch);
+  };
+  T.raf = requestAnimationFrame(watch);
+}
+function clearTimer(){
+  T.nodes.forEach(n => { try{ n.stop(0); }catch(e){} });
+  T.nodes = [];
+  if(T.to) clearTimeout(T.to); T.to = null;
+  if(T.raf) cancelAnimationFrame(T.raf); T.raf = 0;
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && S.running && !T.fired && Date.now() >= T.endsAt) fireBuzz();
+});
+
+/* ---------- keep the screen on: this thing lives face-up on a table ---------- */
+let wakeLock = null;
+async function keepAwake(on){
+  try{
+    if(on && "wakeLock" in navigator){ wakeLock = await navigator.wakeLock.request("screen"); }
+    else if(wakeLock){ await wakeLock.release(); wakeLock = null; }
+  }catch(e){ /* unsupported or denied — not worth bothering anyone about */ }
+}
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "visible" && S.running && !wakeLock) keepAwake(true);
+});
+
+/* ---------- setup screen ---------- */
+function renderPlayers(){
+  const wrap = $("#plist");
+  wrap.innerHTML = "";
+  S.names.forEach((n,i) => {
+    const row = document.createElement("div");
+    row.className = "prow";
+    row.innerHTML = '<span class="dot" style="background:'+DOT_COLORS[i%DOT_COLORS.length]+'"></span>';
+    const inp = document.createElement("input");
+    inp.value = n; inp.maxLength = 14; inp.setAttribute("aria-label","Player "+(i+1)+" name");
+    inp.addEventListener("input", () => { S.names[i] = inp.value; });
+    inp.addEventListener("focus", () => inp.select());
+    row.appendChild(inp);
+    const x = document.createElement("button");
+    x.className = "x"; x.textContent = "×"; x.setAttribute("aria-label","Remove player");
+    x.disabled = S.names.length <= 2;
+    x.addEventListener("click", () => { S.names.splice(i,1); renderPlayers(); });
+    row.appendChild(x);
+    wrap.appendChild(row);
+  });
+  $("#addPlayer").disabled = S.names.length >= 8;
+}
+$("#addPlayer").addEventListener("click", () => {
+  if(S.names.length >= 8) return;
+  S.names.push("Player " + (S.names.length+1));
+  renderPlayers();
+});
+$("#livesSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  S.lives = +b.dataset.lives;
+  [...$("#livesSeg").children].forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+});
+$("#tierSeg").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const key = b.dataset.tier, next = !S.tiers[key];
+  if(!next && Object.values(S.tiers).filter(Boolean).length === 1){ toast("keep at least one deck on"); return; }
+  S.tiers[key] = next;
+  b.setAttribute("aria-pressed", String(next));
+});
+$("#testBuzz").addEventListener("click", () => {
+  unlockAudio(); buzzNow(); haptic([200,80,200]);
+  toast("hear nothing? check the ringer / silent switch");
+});
+
+/* ---------- deck ---------- */
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; }
+  return a;
+}
+function buildPile(){
+  const out = [];
+  Object.keys(S.tiers).forEach(t => { if(S.tiers[t]) DECK[t].forEach(text => out.push({text, tier:t})); });
+  S.pile = shuffle(out);
+}
+function drawCard(){
+  if(!S.pile.length) buildPile();          // ran the whole deck; reshuffle rather than end the party
+  S.current = S.pile.pop();
+  const el = $("#prompt");
+  el.innerHTML = S.current.text.replace(/___/g, '<span class="bl">_____</span>');
+  $("#cardTier").textContent = TIER_LABEL[S.current.tier];
+  const card = $("#card");
+  card.classList.remove("flip"); void card.offsetWidth; card.classList.add("flip");
+}
+
+/* ---------- game ---------- */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+}
+function startGame(){
+  unlockAudio();
+  S.players = S.names.map((n,i) => ({name: (n||"").trim() || ("Player "+(i+1)), lives: S.lives, alive: true}));
+  S.order = S.players.map((_,i) => i);
+  S.pairAt = 0;
+  S.running = true;
+  /* With two players every buzz hits both, so elimination can only ever end in a
+     mutual wipeout. Two-player is therefore co-op: shared lives, chase a high score.
+     (The physical game hints at the same split with its fixed 75s two-player timer.) */
+  S.coop = S.players.length === 2;
+  S.team = {lives: S.lives, matches: 0};
+  buildPile();
+  drawCard();
+  renderPlay();
+  show("play");
+  keepAwake(true);
+  startTimer();
+}
+function pair(){
+  const n = S.order.length;
+  if(n < 2) return null;
+  return [S.order[S.pairAt % n], S.order[(S.pairAt+1) % n]];
+}
+function renderPlay(){
+  const sb = $("#scoreboard");
+  const p = pair() || [];
+  sb.innerHTML = "";
+  if(S.coop){
+    let hearts = "";
+    for(let h=0; h<S.lives; h++) hearts += '<span class="h'+(h < S.team.lives ? "" : " gone")+'"></span>';
+    sb.innerHTML = '<div class="chip on"><span class="hearts">'+hearts+'</span><span class="nm">team</span></div>' +
+                   '<div class="chip"><span class="nm">'+S.team.matches+' matched</span></div>';
+    $("#pairbar").innerHTML = '<span class="p">'+esc(S.players[0].name)+'</span><span class="vs">+</span><span class="p">'+esc(S.players[1].name)+'</span>';
+    $("#modeline").textContent = "co-op — shared lives, chase the high score";
+    return;
+  }
+  S.players.forEach((pl, i) => {
+    const c = document.createElement("div");
+    c.className = "chip" + (p.includes(i) ? " on" : "") + (pl.alive ? "" : " out");
+    let hearts = "";
+    for(let h=0; h<S.lives; h++) hearts += '<span class="h'+(h < pl.lives ? "" : " gone")+'"></span>';
+    c.innerHTML = '<span class="hearts">'+hearts+'</span><span class="nm">'+esc(pl.name)+'</span>';
+    sb.appendChild(c);
+  });
+  $("#modeline").textContent = (!S.coop && S.order.length === 2 && p.length === 2)
+    ? "⚡ sudden death — a buzz now costs " + S.players[p[0]].name + " a life"
+    : "";
+  const pb = $("#pairbar");
+  if(p.length === 2){
+    pb.innerHTML = '<span class="p">'+esc(S.players[p[0]].name)+'</span><span class="vs">+</span><span class="p">'+esc(S.players[p[1]].name)+'</span>';
+  }
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+/* MATCH: the pair nailed it. New card, rotate one seat, timer keeps burning. */
+$("#matchBtn").addEventListener("click", () => {
+  if(!S.running) return;
+  blip(880, 0.12); setTimeout(() => blip(1320, 0.16), 90);
+  haptic(30);
+  S.team.matches++;
+  S.pairAt = (S.pairAt + 1) % Math.max(S.order.length, 1);
+  drawCard();
+  renderPlay();
+});
+/* A miss is not a penalty — you just keep shouting at the same card while the
+   clock burns. This is the escape hatch for a prompt that has truly stumped a pair. */
+$("#swapBtn").addEventListener("click", () => { if(S.running){ drawCard(); haptic(15); } });
+$("#quitBtn").addEventListener("click", () => {
+  if(!S.running) return;
+  S.running = false; clearTimer(); keepAwake(false); show("setup");
+});
+
+function fireBuzz(){
+  if(T.fired || !S.running) return;
+  T.fired = true;
+  clearTimer();
+  buzzNow();
+  haptic([400,120,400,120,700]);
+
+  const p = pair() || [];
+  if(S.coop){
+    S.team.lives = Math.max(0, S.team.lives - 1);
+    $("#buzzWho").textContent = S.team.lives > 0
+      ? S.team.lives + (S.team.lives === 1 ? " life left" : " lives left")
+      : "that was your last life";
+    $("#buzzOuts").hidden = true;
+    const bc = $("#buzz");
+    bc.classList.add("show","flash");
+    bc.addEventListener("click", resumeAfterBuzz, {once:true});
+    return;
+  }
+  /* Two left and both paying every buzz can only end in a mutual wipeout, so the
+     heads-up finale is sudden death: only the carry-over player (left of the pair,
+     who has been up since the last buzz) loses a life. Guarantees a winner. */
+  const heads = S.order.length === 2;
+  const hit = heads ? [p[0]] : p;
+  hit.forEach(i => { S.players[i].lives = Math.max(0, S.players[i].lives - 1); });
+  $("#buzzSub").textContent = heads
+    ? "sudden death — " + S.players[p[0]].name + " takes the hit"
+    : "timer's up — you both lose a life";
+  const knocked = hit.filter(i => S.players[i].lives === 0 && S.players[i].alive);
+  knocked.forEach(i => { S.players[i].alive = false; });
+  S.lastKnocked = knocked.slice();   // if this wipes the board, these two share the win
+
+  $("#buzzWho").innerHTML = hit.map(i => esc(S.players[i].name)).join(" &nbsp;+&nbsp; ");
+  const outs = $("#buzzOuts");
+  if(knocked.length){
+    outs.hidden = false;
+    outs.textContent = knocked.map(i => S.players[i].name).join(" & ") + (knocked.length>1 ? " are out 💀" : " is out 💀");
+  } else outs.hidden = true;
+
+  const b = $("#buzz");
+  b.classList.add("show","flash");
+  b.addEventListener("click", resumeAfterBuzz, {once:true});
+}
+function resumeAfterBuzz(){
+  const b = $("#buzz");
+  b.classList.remove("show","flash");
+
+  if(S.coop){
+    if(S.team.lives <= 0){ endGame(); return; }
+    drawCard(); renderPlay(); startTimer(); return;
+  }
+
+  // rebuild rotation, keeping seat order stable around whoever just got knocked out
+  const oldOrder = S.order.slice(), oldAt = S.pairAt;
+  const survivors = S.players.map((p,i) => p.alive ? i : -1).filter(i => i >= 0);
+  S.order = survivors;
+  if(S.order.length <= 1){ endGame(); return; }
+  // walk forward from the pair until we land on someone still alive
+  let seat = -1;
+  const jump = oldOrder.length === 2 ? 1 : 2;   // 3+: play passes past both burned players
+  for(let step = jump; step <= oldOrder.length + jump; step++){
+    const cand = oldOrder[(oldAt + step) % oldOrder.length];
+    if(S.players[cand].alive){ seat = S.order.indexOf(cand); break; }
+  }
+  S.pairAt = seat >= 0 ? seat : 0;
+
+  drawCard();
+  renderPlay();
+  startTimer();
+}
+function endGame(){
+  S.running = false; clearTimer(); keepAwake(false);
+  if(S.coop){
+    const best = Math.max(S.team.matches, +(localStorage.getItem("sb-best") || 0));
+    try{ localStorage.setItem("sb-best", best); }catch(e){}
+    $("#winName").textContent = S.team.matches + (S.team.matches === 1 ? " match" : " matches");
+    $("#winSub").textContent = S.team.matches >= best && S.team.matches > 0
+      ? "new best. same brain, certified."
+      : "best so far: " + best;
+    show("over");
+    blip(660,0.14); setTimeout(()=>blip(880,0.14),140); setTimeout(()=>blip(1180,0.3),280);
+    return;
+  }
+  const winner = S.players.find(p => p.alive);
+  if(winner){
+    $("#winName").textContent = winner.name + " wins!";
+    $("#winSub").textContent = "last brain standing, with " + winner.lives +
+      (winner.lives === 1 ? " life" : " lives") + " left";
+  } else {
+    // the final buzz took the last two out together — call it a draw rather than a void
+    const tied = (S.lastKnocked || []).map(i => S.players[i].name);
+    $("#winName").textContent = tied.length ? tied.join(" & ") + " tie!" : "Nobody wins.";
+    $("#winSub").textContent = tied.length
+      ? "you went out on the same buzz. same brain, tragically."
+      : "the board emptied out. run it back.";
+  }
+  show("over");
+  blip(660,0.14); setTimeout(()=>blip(880,0.14),140); setTimeout(()=>blip(1180,0.3),280);
+}
+$("#againBtn").addEventListener("click", startGame);
+$("#newSetupBtn").addEventListener("click", () => show("setup"));
+$("#startBtn").addEventListener("click", startGame);
+
+/* ---------- misc ---------- */
+let toastTo;
+function toast(msg){
+  const t = $("#toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTo); toastTo = setTimeout(() => t.classList.remove("show"), 2400);
+}
+// spacebar = MATCH, for anyone playing this on a laptop
+document.addEventListener("keydown", e => {
+  if(e.code === "Space" && S.running && !$("#buzz").classList.contains("show")){
+    e.preventDefault(); $("#matchBtn").click();
+  } else if(e.code === "Space" && $("#buzz").classList.contains("show")){
+    e.preventDefault(); $("#buzz").click();
+  }
+});
+renderPlayers();
+if("serviceWorker" in navigator){
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
