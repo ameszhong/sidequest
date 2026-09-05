@@ -1,0 +1,14 @@
+{
+  "name": "Same Brain — speed jinx party game",
+  "short_name": "Same Brain",
+  "description": "Say the same phrase as your partner before the buzzer. 2-8 players, one phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fdf2e0",
+  "theme_color": "#fdf2e0",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
